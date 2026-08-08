@@ -1,0 +1,17 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { compozer } from "compozer/vite";
+
+export default defineConfig({
+  plugins: [
+    // Compozer must see the original JSX before React's transform.
+    compozer({
+      project: "react-vite-example",
+      outputFile: ".compozer/feedback.json",
+      shortcut: "mod+shift+c",
+      // Start the VS Code extension boilerplate, then enable this bridge:
+      // adapter: { url: "http://127.0.0.1:47321/compozer/feedback" },
+    }),
+    react(),
+  ],
+});

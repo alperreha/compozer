@@ -1,0 +1,79 @@
+{
+  "name": "@compozer/vscode-adapter",
+  "displayName": "Compozer VS Code Adapter",
+  "description": "Receives Compozer feedback on localhost and forwards it to editor-side agent adapters.",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "compozer.startAdapter",
+        "title": "Compozer: Start Local Adapter"
+      },
+      {
+        "command": "compozer.stopAdapter",
+        "title": "Compozer: Stop Local Adapter"
+      },
+      {
+        "command": "compozer.showFeedbackQueue",
+        "title": "Compozer: Show Agent Feedback Queue"
+      },
+      {
+        "command": "compozer.setAdapterToken",
+        "title": "Compozer: Set Adapter Token"
+      },
+      {
+        "command": "compozer.openLatestSource",
+        "title": "Compozer: Open Latest Feedback Source"
+      }
+    ],
+    "configuration": {
+      "title": "Compozer",
+      "properties": {
+        "compozer.adapter.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the loopback-only feedback receiver when VS Code opens."
+        },
+        "compozer.adapter.port": {
+          "type": "number",
+          "default": 47321,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Localhost port used by the Compozer adapter."
+        },
+        "compozer.adapter.agentCommand": {
+          "type": "string",
+          "default": "",
+          "description": "Optional VS Code command ID that receives { prompt, feedback, project }. Leave empty to keep requests in the prompt queue."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "compozer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.105.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.0"
+  }
+}

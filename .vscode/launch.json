@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Compozer VS Code Adapter",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/packages/vscode-adapter",
+        "${workspaceFolder}/example/react-vite"
+      ],
+      "outFiles": [
+        "${workspaceFolder}/packages/vscode-adapter/dist/**/*.js"
+      ],
+      "preLaunchTask": "build-vscode-adapter"
+    }
+  ]
+}

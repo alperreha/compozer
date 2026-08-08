@@ -1,0 +1,32 @@
+{
+  "name": "compozer-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Component-aware visual feedback for React and Vite",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter compozer build && pnpm --filter @compozer/vscode-adapter build",
+    "dev": "pnpm --filter @compozer/example-react-vite dev",
+    "dev:vscode": "pnpm --filter @compozer/vscode-adapter dev",
+    "docs:dev": "pnpm --filter @compozer/docs start",
+    "docs:build": "pnpm --filter @compozer/docs build",
+    "test": "pnpm --filter compozer test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "feedback",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0"
+  },
+  "packageManager": "pnpm@10.12.4",
+  "pnpm": {
+    "overrides": {
+      "webpack": "5.99.9"
+    }
+  }
+}
