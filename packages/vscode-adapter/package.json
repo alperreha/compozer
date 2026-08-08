@@ -1,7 +1,7 @@
 {
-  "name": "@compozer/vscode-adapter",
-  "displayName": "Compozer VS Code Adapter",
-  "description": "Receives Compozer feedback on localhost and forwards it to editor-side agent adapters.",
+  "name": "@rehash/compozer-vscode-adapter",
+  "displayName": "Rehash Compozer VS Code Adapter",
+  "description": "Receives Rehash Compozer feedback on localhost and forwards it to editor-side agent adapters.",
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
@@ -20,27 +20,27 @@
     "commands": [
       {
         "command": "compozer.startAdapter",
-        "title": "Compozer: Start Local Adapter"
+        "title": "Rehash Compozer: Start Local Adapter"
       },
       {
         "command": "compozer.stopAdapter",
-        "title": "Compozer: Stop Local Adapter"
+        "title": "Rehash Compozer: Stop Local Adapter"
       },
       {
         "command": "compozer.showFeedbackQueue",
-        "title": "Compozer: Show Agent Feedback Queue"
+        "title": "Rehash Compozer: Show Agent Feedback Queue"
       },
       {
         "command": "compozer.setAdapterToken",
-        "title": "Compozer: Set Adapter Token"
+        "title": "Rehash Compozer: Set Adapter Token"
       },
       {
         "command": "compozer.openLatestSource",
-        "title": "Compozer: Open Latest Feedback Source"
+        "title": "Rehash Compozer: Open Latest Feedback Source"
       }
     ],
     "configuration": {
-      "title": "Compozer",
+      "title": "Rehash Compozer",
       "properties": {
         "compozer.adapter.autoStart": {
           "type": "boolean",
@@ -52,7 +52,7 @@
           "default": 47321,
           "minimum": 1024,
           "maximum": 65535,
-          "description": "Localhost port used by the Compozer adapter."
+          "description": "Localhost port used by the Rehash Compozer adapter."
         },
         "compozer.adapter.agentCommand": {
           "type": "string",
@@ -68,7 +68,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "compozer": "workspace:*"
+    "@rehash/compozer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

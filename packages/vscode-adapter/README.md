@@ -1,13 +1,13 @@
-# Compozer VS Code Adapter
+# Rehash Compozer VS Code Adapter
 
 This desktop extension boilerplate listens only on `127.0.0.1` and receives feedback forwarded by
-the Compozer Vite plugin.
+the Rehash Compozer Vite plugin.
 
 ## Run in an Extension Development Host
 
 1. Run `pnpm install` and `pnpm build` at the repository root.
 2. Open this repository in VS Code.
-3. Press `F5` and choose **Run Compozer VS Code Adapter**.
+3. Press `F5` and choose **Run Rehash Compozer VS Code Adapter**.
 4. In the new Extension Development Host, open the React project folder.
 
 The receiver URL is `http://127.0.0.1:47321/compozer/feedback`.
@@ -24,7 +24,7 @@ compozer({
 })
 ```
 
-Run **Compozer: Set Adapter Token** in VS Code and export the same token before starting Vite. The
+Run **Rehash Compozer: Set Adapter Token** in VS Code and export the same token before starting Vite. The
 token is held in VS Code `SecretStorage`, not settings JSON.
 
 Without an `agentCommand`, feedback stays in the extension queue and can be opened as a ready-made

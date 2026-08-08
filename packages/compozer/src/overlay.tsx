@@ -1,5 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { Button } from "./components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./components/ui/card";
+import { Textarea } from "./components/ui/textarea";
+import shadowStyles from "./generated-styles";
 import type {
   CompozerFeedback,
   CompozerOverlayOptions,
@@ -7,38 +18,10 @@ import type {
   SourceLocation,
 } from "./types";
 
-const DEFAULT_STORAGE_KEY = "compozer:feedback:v1";
+const DEFAULT_STORAGE_KEY = "rehash-compozer:feedback:v1";
 const DEFAULT_ENDPOINT = "/__compozer/feedback";
 const DEFAULT_OPEN_ENDPOINT = "/__compozer/open";
 const SOURCE_SELECTOR = "[data-compozer-file]";
-
-const styles = `
-  .cz-root, .cz-root * { box-sizing: border-box; }
-  .cz-root { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #e8eaf2; }
-  .cz-highlight { position: fixed; border: 2px solid #a78bfa; background: rgba(124, 58, 237, .10); border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.55) inset, 0 10px 40px rgba(15, 8, 35, .2); transition: top 50ms linear, left 50ms linear, width 50ms linear, height 50ms linear; pointer-events: none; }
-  .cz-label { position: fixed; max-width: 420px; padding: 5px 8px; border-radius: 6px; background: #6d28d9; color: white; font: 600 11px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: 0 5px 18px rgba(46, 16, 101, .28); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cz-label::after { content: " · tıklayarak seç"; color: #ddd6fe; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 500; }
-  .cz-label-selected::after { content: " · seçildi"; }
-  .cz-panel { position: fixed; width: min(380px, calc(100vw - 24px)); padding: 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(20, 20, 28, .97); box-shadow: 0 24px 80px rgba(0,0,0,.38); pointer-events: auto; backdrop-filter: blur(18px); }
-  .cz-panel h3 { margin: 0 0 5px; color: white; font-size: 14px; line-height: 1.35; }
-  .cz-source { color: #b9a4ff; font: 500 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-  .cz-panel textarea { width: 100%; min-height: 98px; margin-top: 12px; resize: vertical; border: 1px solid #3f3f4b; border-radius: 10px; outline: 0; padding: 10px 11px; background: #111116; color: white; font: 13px/1.45 inherit; }
-  .cz-panel textarea:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.18); }
-  .cz-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-  .cz-button { appearance: none; border: 0; border-radius: 9px; padding: 8px 11px; background: #30303a; color: #f5f3ff; cursor: pointer; font: 650 12px/1 inherit; }
-  .cz-button:hover { background: #3c3c48; }
-  .cz-button:disabled { opacity: .45; cursor: not-allowed; }
-  .cz-primary { background: #7c3aed; }
-  .cz-primary:hover { background: #8b5cf6; }
-  .cz-danger { color: #fca5a5; }
-  .cz-dock { position: fixed; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 8px; pointer-events: auto; }
-  .cz-pill { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px; border: 1px solid rgba(255,255,255,.13); border-radius: 999px; background: rgba(20,20,28,.96); box-shadow: 0 15px 45px rgba(0,0,0,.3); }
-  .cz-toggle { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 9px 12px; }
-  .cz-dot { width: 8px; height: 8px; border-radius: 50%; background: #71717a; }
-  .cz-on .cz-dot { background: #a78bfa; box-shadow: 0 0 0 4px rgba(167,139,250,.15); }
-  .cz-count { min-width: 28px; height: 28px; display: grid; place-items: center; padding: 0 7px; border-radius: 99px; background: #2d2d37; color: #ddd6fe; font: 700 11px/1 inherit; }
-  .cz-toast { position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); max-width: calc(100vw - 28px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px 13px; background: #18181f; color: #f5f3ff; box-shadow: 0 12px 40px rgba(0,0,0,.3); font-size: 12px; pointer-events: none; }
-`;
 
 function readFeedback(storageKey: string): CompozerFeedback[] {
   try {
@@ -143,7 +126,6 @@ export function CompozerOverlay({
   shortcut = "mod+shift+c",
   initiallyActive = false,
 }: CompozerOverlayOptions) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(initiallyActive);
   const [hovered, setHovered] = useState<Selection | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -207,16 +189,20 @@ export function CompozerOverlay({
   useEffect(() => {
     if (!active) return;
 
-    const selectable = (target: EventTarget | null): HTMLElement | null => {
-      if (!(target instanceof HTMLElement)) return null;
-      if (hostRef.current?.contains(target)) return null;
-      return target.closest<HTMLElement>(SOURCE_SELECTOR);
+    const selectable = (event: PointerEvent | MouseEvent): HTMLElement | null => {
+      for (const target of event.composedPath()) {
+        if (!(target instanceof HTMLElement)) continue;
+        if (target.matches("rehash-compozer, [data-rehash-compozer-root]")) return null;
+        const sourceElement = target.closest<HTMLElement>(SOURCE_SELECTOR);
+        if (sourceElement) return sourceElement;
+      }
+      return null;
     };
 
     const onMove = (event: PointerEvent) => {
       // A click locks the target. Hover inspection resumes after dismissing the form.
       if (selection) return;
-      const element = selectable(event.target);
+      const element = selectable(event);
       if (!element) return setHovered(null);
       const source = sourceFromElement(element);
       if (source) setHovered({ element, source, rect: element.getBoundingClientRect() });
@@ -224,7 +210,7 @@ export function CompozerOverlay({
 
     const onClick = (event: MouseEvent) => {
       if (selection) return;
-      const element = selectable(event.target);
+      const element = selectable(event);
       if (!element) return;
       const source = sourceFromElement(element);
       if (!source) return;
@@ -318,12 +304,14 @@ export function CompozerOverlay({
   const inspectTarget = selection ?? hovered;
 
   return (
-    <div className="cz-root" ref={hostRef} data-compozer-ui="true">
-      <style>{styles}</style>
+    <div
+      className="pointer-events-none fixed inset-0 box-border text-sm text-foreground antialiased"
+      data-rehash-compozer-root="true"
+    >
       {active && inspectTarget && (
         <>
           <div
-            className="cz-highlight"
+            className="pointer-events-none fixed rounded-md border-2 border-blue-600 bg-blue-600/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,.55),0_10px_40px_rgba(15,23,42,.2)] transition-[top,left,width,height] duration-75"
             style={{
               left: inspectTarget.rect.left,
               top: inspectTarget.rect.top,
@@ -332,24 +320,35 @@ export function CompozerOverlay({
             }}
           />
           <div
-            className={`cz-label ${selection ? "cz-label-selected" : ""}`}
+            className="pointer-events-none fixed max-w-[420px] overflow-hidden rounded-md bg-blue-600 px-2 py-1.5 font-mono text-[11px] font-semibold leading-tight text-white shadow-lg whitespace-nowrap text-ellipsis"
             style={{
               left: Math.max(4, Math.min(inspectTarget.rect.left, window.innerWidth - 432)),
-              top: Math.max(4, inspectTarget.rect.top - 27),
+              top: Math.max(4, inspectTarget.rect.top - 30),
             }}
           >
-            {inspectTarget.element.tagName.toLowerCase()} · {inspectTarget.source.component} · {inspectTarget.source.file}:{inspectTarget.source.line}
+            {inspectTarget.element.tagName.toLowerCase()} · {inspectTarget.source.component} ·{" "}
+            {inspectTarget.source.file}:{inspectTarget.source.line}
+            <span className="font-sans font-medium text-blue-100">
+              {selection ? " · seçildi" : " · tıklayarak seç"}
+            </span>
           </div>
         </>
       )}
       {active && selection && (
-        <>
-          <section className="cz-panel" style={panelPosition}>
-            <h3>Feedback bırak · {selection.source.component}</h3>
-            <div className="cz-source">
+        <Card
+          className="pointer-events-auto fixed w-[min(380px,calc(100vw-24px))] gap-4 border-white/10 bg-slate-950/95 py-4 shadow-[0_24px_80px_rgba(0,0,0,.42)] backdrop-blur-xl"
+          style={panelPosition}
+        >
+          <CardHeader className="px-4">
+            <CardTitle className="text-sm text-white">
+              Feedback bırak · {selection.source.component}
+            </CardTitle>
+            <CardDescription className="break-all font-mono text-[11px] text-blue-300">
               {selection.source.file}:{selection.source.line}:{selection.source.column}
-            </div>
-            <textarea
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-4">
+            <Textarea
               autoFocus
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -357,26 +356,36 @@ export function CompozerOverlay({
                 if ((event.metaKey || event.ctrlKey) && event.key === "Enter") saveDraft();
               }}
               placeholder="Örn. Like butonu tıklandığında sayaç güncellenmiyor…"
+              aria-label="Feedback"
             />
-            <div className="cz-actions">
-              <button className="cz-button" type="button" onClick={openInEditor}>Kodda aç</button>
-              <button className="cz-button" type="button" onClick={() => {
+          </CardContent>
+          <CardFooter className="flex-wrap px-4">
+            <Button size="sm" variant="secondary" onClick={openInEditor}>
+              Kodda aç
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
                 setSelection(null);
                 setHovered(null);
-              }}>Vazgeç</button>
-              <button className="cz-button cz-primary" type="button" disabled={!draft.trim()} onClick={saveDraft}>
-                Feedback bırak
-              </button>
-            </div>
-          </section>
-        </>
+              }}
+            >
+              Vazgeç
+            </Button>
+            <Button size="sm" disabled={!draft.trim()} onClick={saveDraft}>
+              Feedback bırak
+            </Button>
+          </CardFooter>
+        </Card>
       )}
 
-      <div className="cz-dock">
-        <div className="cz-pill">
-          <button
-            className={`cz-button cz-toggle ${active ? "cz-on" : ""}`}
-            type="button"
+      <div className="pointer-events-auto fixed right-[18px] bottom-[18px] flex items-center gap-2">
+        <div className="flex min-h-11 items-center gap-1.5 rounded-full border border-white/10 bg-slate-950/95 p-1.5 shadow-[0_15px_45px_rgba(0,0,0,.35)] backdrop-blur-xl">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-full px-3 text-slate-100"
             title={`${shortcutLabel(shortcut)} ile aç/kapat`}
             onClick={() => {
               setActive((value) => !value);
@@ -384,47 +393,73 @@ export function CompozerOverlay({
               setSelection(null);
             }}
           >
-            <span className="cz-dot" /> Feedback {active ? "açık" : "kapalı"}
-          </button>
-          <span className="cz-count" title="Gönderilmeyi bekleyen feedback">{pending.length}</span>
-          <button
-            className="cz-button cz-primary"
-            type="button"
+            <span
+              className={`size-2 rounded-full ${
+                active ? "bg-blue-500 shadow-[0_0_0_4px_rgba(59,130,246,.18)]" : "bg-slate-500"
+              }`}
+            />
+            Rehash {active ? "açık" : "kapalı"}
+          </Button>
+          <span
+            className="grid h-7 min-w-7 place-items-center rounded-full bg-slate-800 px-2 text-[11px] font-bold text-blue-200"
+            title="Gönderilmeyi bekleyen feedback"
+          >
+            {pending.length}
+          </span>
+          <Button
+            size="sm"
+            className="rounded-full"
             disabled={!pending.length || submitting}
             onClick={submitAll}
           >
             {submitting ? "Gönderiliyor…" : "Submit"}
-          </button>
+          </Button>
           {feedback.length > 0 && (
-            <button
-              className="cz-button cz-danger"
-              type="button"
+            <Button
+              variant="destructive"
+              size="sm"
+              className="rounded-full"
               title="Yerel feedback listesini temizle"
               onClick={() => setFeedback([])}
             >
               Temizle
-            </button>
+            </Button>
           )}
         </div>
       </div>
-      {toast && <div className="cz-toast">{toast}</div>}
+      {toast && (
+        <div
+          className="pointer-events-none fixed bottom-[76px] left-1/2 max-w-[calc(100vw-28px)] -translate-x-1/2 rounded-lg border border-white/10 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-100 shadow-xl"
+          role="status"
+          aria-live="polite"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
 
-const mountedRoots = new WeakMap<Element, Root>();
+const mountedRoots = new WeakMap<HTMLElement, Root>();
 
 export function mountCompozer(options: CompozerOverlayOptions = {}): () => void {
+  const host = document.createElement("rehash-compozer");
+  host.dataset.rehashCompozerHost = "true";
+  const shadowRoot = host.attachShadow({ mode: "open" });
+  const style = document.createElement("style");
+  style.dataset.rehashCompozerStyles = "true";
+  style.textContent = shadowStyles;
   const container = document.createElement("div");
-  container.dataset.compozerUiHost = "true";
-  document.body.appendChild(container);
+  container.dataset.rehashCompozerMount = "true";
+  shadowRoot.append(style, container);
+  document.body.prepend(host);
   const root = createRoot(container);
-  mountedRoots.set(container, root);
+  mountedRoots.set(host, root);
   root.render(<CompozerOverlay {...options} />);
 
   return () => {
-    mountedRoots.get(container)?.unmount();
-    mountedRoots.delete(container);
-    container.remove();
+    mountedRoots.get(host)?.unmount();
+    mountedRoots.delete(host);
+    host.remove();
   };
 }

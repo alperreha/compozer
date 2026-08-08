@@ -1,5 +1,5 @@
 {
-  "name": "@compozer/docs",
+  "name": "@rehash/compozer-docs",
   "version": "0.1.0",
   "private": true,
   "scripts": {

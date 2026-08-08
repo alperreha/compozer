@@ -63,7 +63,7 @@ function sourceLocationPlugin(relativeFile: string): PluginObj {
   const fallback = fallbackComponentName(relativeFile);
 
   return {
-    name: "compozer-source-location",
+    name: "rehash-compozer-source-location",
     visitor: {
       JSXOpeningElement(openingPath: any) {
         const node = openingPath.node as t.JSXOpeningElement;

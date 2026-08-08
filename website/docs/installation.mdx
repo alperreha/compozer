@@ -3,37 +3,37 @@ id: installation
 title: Installation
 slug: /
 sidebar_position: 1
-description: Install Compozer in a React application powered by Vite.
+description: Install Rehash Compozer in a React application powered by Vite.
 ---
 
-# Install Compozer
+# Install Rehash Compozer
 
 Add component-aware visual feedback to an existing React + Vite application in a few minutes.
 
 <div className="doc-lead">
-  Compozer instruments JSX during development, then connects visible DOM elements to their source
-  file, line, column, and React component.
+  Rehash Compozer instruments JSX during development, then connects visible DOM elements to their
+  source file, line, column, and React component.
 </div>
 
 ## Requirements
 
 - Node.js 20 or newer
-- React 18 or 19
+- React and React DOM 18 or newer
 - Vite 5 or newer
 - A JSX or TSX application
 
 ## Add the package
 
 ```bash title="Terminal"
-pnpm add -D compozer
+pnpm add -D @rehash/compozer
 ```
 
 You can use npm or Yarn instead:
 
 ```bash
-npm install --save-dev compozer
+npm install --save-dev @rehash/compozer
 # or
-yarn add --dev compozer
+yarn add --dev @rehash/compozer
 ```
 
 ## Configure Vite
@@ -43,7 +43,7 @@ Add `compozer()` before the React plugin so it can inspect the original JSX sour
 ```ts title="vite.config.ts"
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { compozer } from "compozer/vite";
+import { compozer } from "@rehash/compozer/vite";
 
 export default defineConfig({
   plugins: [
@@ -57,8 +57,14 @@ export default defineConfig({
 ```
 
 :::info Development only
-Compozer is enabled only for the Vite development server by default. Production builds remain
+Rehash Compozer is enabled only for the Vite development server by default. Production builds remain
 unchanged unless you explicitly enable it.
+:::
+
+:::tip No CSS setup required
+Tailwind CSS 4 and the shadcn/ui component styles are compiled into the package. The runtime mounts
+them inside its own Shadow Root, so you do not need Tailwind in your application and its reset cannot
+change your UI.
 :::
 
 ## Start your application
@@ -68,6 +74,8 @@ pnpm dev
 ```
 
 Open the local URL printed by Vite. A **Feedback** control should appear in the bottom-right corner.
+The runtime prepends a `<rehash-compozer>` element to `<body>` and renders the complete overlay in
+that element's open Shadow Root.
 
 <div className="next-card">
   <strong>Next</strong>

@@ -6,7 +6,7 @@ const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Compozer",
+  title: "Rehash Compozer",
   tagline: "Component-aware visual feedback for React and Vite",
   url: `https://${repositoryOwner}.github.io`,
   baseUrl: userOrOrganizationPage ? "/" : `/${repositoryName}/`,
@@ -43,18 +43,18 @@ const config = {
     metadata: [
       {
         name: "description",
-        content: "Install Compozer and collect source-aware visual feedback in React and Vite.",
+        content: "Install Rehash Compozer and collect source-aware visual feedback in React and Vite.",
       },
     ],
     announcementBar: {
       id: "early_preview",
-      content: "Compozer is in early preview — APIs may evolve before 1.0.",
-      backgroundColor: "#7c3aed",
+      content: "Rehash Compozer is in early preview — APIs may evolve before 1.0.",
+      backgroundColor: "#2563eb",
       textColor: "#ffffff",
       isCloseable: true,
     },
     navbar: {
-      title: "COMPOZER",
+      title: "REHASH COMPOZER",
       items: [
         { type: "doc", docId: "installation", label: "Installation", position: "left" },
         { type: "doc", docId: "usage", label: "Usage", position: "left" },
@@ -67,7 +67,7 @@ const config = {
     },
     footer: {
       style: "dark",
-      copyright: `Compozer · ${new Date().getFullYear()}`,
+      copyright: `Rehash Compozer · ${new Date().getFullYear()}`,
     },
     colorMode: {
       defaultMode: "dark",

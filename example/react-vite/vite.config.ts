@@ -1,10 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { compozer } from "compozer/vite";
+import { compozer } from "@rehash/compozer/vite";
 
 export default defineConfig({
   plugins: [
-    // Compozer must see the original JSX before React's transform.
+    // Rehash Compozer must see the original JSX before React's transform.
     compozer({
       project: "react-vite-example",
       outputFile: ".compozer/feedback.json",

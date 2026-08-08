@@ -4,7 +4,7 @@ export function App() {
   return (
     <main className="page-shell">
       <header className="hero">
-        <span className="eyebrow">COMPOZER PLAYGROUND</span>
+        <span className="eyebrow">REHASH COMPOZER PLAYGROUND</span>
         <h1>Arayüzün üstüne konuş.</h1>
         <p>
           Sağ alttan feedback modunu aç, kartın bir parçasını seç ve yorumu doğrudan kaynak

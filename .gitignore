@@ -6,3 +6,5 @@ dist
 coverage
 website/build
 website/.docusaurus
+packages/compozer/src/generated.css
+packages/compozer/src/generated-styles.ts

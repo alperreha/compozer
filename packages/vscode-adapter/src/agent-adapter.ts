@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { CompozerFeedback } from "compozer";
+import type { CompozerFeedback } from "@rehash/compozer";
 import type { AgentRequest } from "./types";
 
 export function createAgentPrompt(project: string, feedback: CompozerFeedback): string {

@@ -5,7 +5,7 @@ import type { Plugin, ResolvedConfig } from "vite";
 import type { CompozerFeedback, FeedbackBatch, FeedbackStore, SourceLocation } from "./types";
 import { transformReactSource } from "./transform";
 
-const VIRTUAL_CLIENT = "virtual:compozer/client";
+const VIRTUAL_CLIENT = "virtual:rehash-compozer/client";
 const RESOLVED_VIRTUAL_CLIENT = `\0${VIRTUAL_CLIENT}`;
 
 export interface CompozerAdapterOptions {
@@ -19,7 +19,7 @@ export interface CompozerAdapterOptions {
 }
 
 export interface CompozerViteOptions {
-  /** Enables Compozer. Defaults to Vite serve mode only. */
+  /** Enables Rehash Compozer. Defaults to Vite serve mode only. */
   enabled?: boolean;
   /** Automatically mounts the overlay from index.html. */
   autoMount?: boolean;
@@ -157,7 +157,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
   let enabled = true;
 
   return {
-    name: "compozer",
+    name: "rehash-compozer",
     enforce: "pre",
 
     configResolved(resolved) {
@@ -173,7 +173,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
     load(id) {
       if (enabled && id === RESOLVED_VIRTUAL_CLIENT) {
         return [
-          `import { mountCompozer } from "compozer";`,
+          `import { mountCompozer } from "@rehash/compozer";`,
           `mountCompozer(${JSON.stringify({
             project: options.project,
             shortcut: options.shortcut,
