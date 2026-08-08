@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Button } from "./components/ui/button";
 import {
@@ -16,12 +16,15 @@ import type {
   CompozerOverlayOptions,
   ElementSnapshot,
   SourceLocation,
+  SourceManifest,
+  SourceManifestEntry,
 } from "./types";
 
 const DEFAULT_STORAGE_KEY = "rehash-compozer:feedback:v1";
 const DEFAULT_ENDPOINT = "/__compozer/feedback";
 const DEFAULT_OPEN_ENDPOINT = "/__compozer/open";
-const SOURCE_SELECTOR = "[data-compozer-file]";
+const DEFAULT_MANIFEST_ENDPOINT = "/__compozer/manifest";
+const SOURCE_SELECTOR = "[data-compozer-id]";
 
 function readFeedback(storageKey: string): CompozerFeedback[] {
   try {
@@ -38,17 +41,13 @@ function uniqueId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `cz_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
-function sourceFromElement(element: HTMLElement): SourceLocation | null {
-  const file = element.dataset.compozerFile;
-  const line = Number(element.dataset.compozerLine);
-  const column = Number(element.dataset.compozerColumn);
-  if (!file || !Number.isFinite(line) || !Number.isFinite(column)) return null;
-  return {
-    file,
-    line,
-    column,
-    component: element.dataset.compozerComponent || "Anonymous",
-  };
+function sourceFromElement(
+  element: HTMLElement,
+  entries: Record<string, SourceManifestEntry>,
+): SourceLocation | null {
+  const id = element.dataset.compozerId;
+  if (!id) return null;
+  return entries[id] ?? null;
 }
 
 function cssSelector(element: HTMLElement): string {
@@ -121,6 +120,7 @@ interface Selection {
 export function CompozerOverlay({
   endpoint = DEFAULT_ENDPOINT,
   openEndpoint = DEFAULT_OPEN_ENDPOINT,
+  manifestEndpoint = DEFAULT_MANIFEST_ENDPOINT,
   project,
   storageKey = DEFAULT_STORAGE_KEY,
   shortcut = "mod+shift+c",
@@ -132,8 +132,32 @@ export function CompozerOverlay({
   const [draft, setDraft] = useState("");
   const [feedback, setFeedback] = useState<CompozerFeedback[]>(() => readFeedback(storageKey));
   const [submitting, setSubmitting] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const manifestRef = useRef<Record<string, SourceManifestEntry>>({});
+  const manifestRequestRef = useRef<Promise<Record<string, SourceManifestEntry>> | null>(null);
   const pending = useMemo(() => feedback.filter((item) => item.status !== "submitted"), [feedback]);
+
+  const loadManifest = useCallback(async (): Promise<Record<string, SourceManifestEntry>> => {
+    if (manifestRequestRef.current) return manifestRequestRef.current;
+    const request = fetch(manifestEndpoint)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const value = (await response.json()) as SourceManifest;
+        manifestRef.current = value.entries ?? {};
+        return manifestRef.current;
+      })
+      .catch(() => manifestRef.current)
+      .finally(() => {
+        manifestRequestRef.current = null;
+      });
+    manifestRequestRef.current = request;
+    return request;
+  }, [manifestEndpoint]);
+
+  useEffect(() => {
+    if (active) void loadManifest();
+  }, [active, loadManifest]);
 
   useEffect(() => {
     window.localStorage.setItem(storageKey, JSON.stringify(feedback));
@@ -204,21 +228,35 @@ export function CompozerOverlay({
       if (selection) return;
       const element = selectable(event);
       if (!element) return setHovered(null);
-      const source = sourceFromElement(element);
-      if (source) setHovered({ element, source, rect: element.getBoundingClientRect() });
+      const showHovered = (source: SourceLocation | null) => {
+        if (source && element.isConnected) {
+          setHovered({ element, source, rect: element.getBoundingClientRect() });
+        }
+      };
+      const source = sourceFromElement(element, manifestRef.current);
+      if (source) showHovered(source);
+      else {
+        void loadManifest().then((entries) => showHovered(sourceFromElement(element, entries)));
+      }
     };
 
     const onClick = (event: MouseEvent) => {
       if (selection) return;
       const element = selectable(event);
       if (!element) return;
-      const source = sourceFromElement(element);
-      if (!source) return;
       event.preventDefault();
       event.stopPropagation();
-      const target = { element, source, rect: element.getBoundingClientRect() };
-      setHovered(target);
-      setSelection(target);
+      const lockSelection = (source: SourceLocation | null) => {
+        if (!source || !element.isConnected) return;
+        const target = { element, source, rect: element.getBoundingClientRect() };
+        setHovered(target);
+        setSelection(target);
+      };
+      const source = sourceFromElement(element, manifestRef.current);
+      if (source) lockSelection(source);
+      else {
+        void loadManifest().then((entries) => lockSelection(sourceFromElement(element, entries)));
+      }
     };
 
     document.addEventListener("pointermove", onMove, true);
@@ -227,7 +265,7 @@ export function CompozerOverlay({
       document.removeEventListener("pointermove", onMove, true);
       document.removeEventListener("click", onClick, true);
     };
-  }, [active, selection]);
+  }, [active, loadManifest, selection]);
 
   const saveDraft = () => {
     if (!selection || !draft.trim()) return;
@@ -262,10 +300,17 @@ export function CompozerOverlay({
         body: JSON.stringify({ project, feedbacks: pending }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = (await response.json()) as {
+        adapter?: { ok?: boolean; generated?: boolean };
+      };
       setFeedback((items) =>
         items.map((item) => (ids.has(item.id) ? { ...item, status: "submitted" } : item)),
       );
-      setToast(`${pending.length} feedback development server'a gönderildi`);
+      setToast(
+        result.adapter?.generated
+          ? `${pending.length} feedback gönderildi; VS Code Copilot Chat başlatıldı`
+          : `${pending.length} feedback development server'a gönderildi`,
+      );
     } catch (error) {
       setFeedback((items) =>
         items.map((item) => (ids.has(item.id) ? { ...item, status: "error" } : item)),
@@ -273,6 +318,29 @@ export function CompozerOverlay({
       setToast(`Gönderilemedi: ${error instanceof Error ? error.message : "bilinmeyen hata"}`);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const clearAll = async () => {
+    if (clearing) return;
+    setClearing(true);
+    try {
+      const response = await fetch(endpoint, { method: "DELETE" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = (await response.json()) as { adapter?: { ok?: boolean } };
+      setFeedback([]);
+      setDraft("");
+      setSelection(null);
+      setHovered(null);
+      setToast(
+        result.adapter?.ok
+          ? "Feedback tarayıcıdan, dosyadan ve adapter kuyruğundan temizlendi"
+          : "Feedback tarayıcıdan ve dosyadan temizlendi",
+      );
+    } catch (error) {
+      setToast(`Temizlenemedi: ${error instanceof Error ? error.message : "bilinmeyen hata"}`);
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -419,10 +487,11 @@ export function CompozerOverlay({
               variant="destructive"
               size="sm"
               className="rounded-full"
-              title="Yerel feedback listesini temizle"
-              onClick={() => setFeedback([])}
+              title="Tarayıcı, feedback dosyası ve adapter kuyruğunu temizle"
+              disabled={clearing || submitting}
+              onClick={clearAll}
             >
-              Temizle
+              {clearing ? "Temizleniyor…" : "Temizle"}
             </Button>
           )}
         </div>

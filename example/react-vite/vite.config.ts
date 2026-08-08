@@ -9,8 +9,8 @@ export default defineConfig({
       project: "react-vite-example",
       outputFile: ".compozer/feedback.json",
       shortcut: "mod+shift+c",
-      // Start the VS Code extension boilerplate, then enable this bridge:
-      // adapter: { url: "http://127.0.0.1:47321/compozer/feedback" },
+      // Start the VS Code extension; Submit then opens a new Copilot Chat agent conversation.
+      adapter: { url: "http://127.0.0.1:47321/compozer/feedback" },
     }),
     react(),
   ],

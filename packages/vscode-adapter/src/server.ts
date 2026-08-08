@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AdapterEnvelope } from "./types";
+import type { AdapterClearEnvelope, AdapterEnvelope } from "./types";
 
 const MAX_BODY_BYTES = 1_000_000;
 
@@ -38,10 +38,20 @@ function isEnvelope(value: unknown): value is AdapterEnvelope {
   );
 }
 
+function isClearEnvelope(value: unknown): value is AdapterClearEnvelope {
+  if (!value || typeof value !== "object") return false;
+  const envelope = value as AdapterClearEnvelope;
+  return Boolean(
+    (envelope.project === undefined || typeof envelope.project === "string") &&
+      (envelope.feedbackFile === undefined || typeof envelope.feedbackFile === "string"),
+  );
+}
+
 export interface LocalAdapterServerOptions {
   port: number;
   token: () => Promise<string | undefined>;
   onFeedback: (envelope: AdapterEnvelope) => Promise<unknown>;
+  onClear: (envelope: AdapterClearEnvelope) => Promise<unknown>;
 }
 
 export class LocalAdapterServer {
@@ -81,7 +91,7 @@ export class LocalAdapterServer {
       return sendJson(response, 200, { ok: true, service: "compozer-vscode-adapter" });
     }
 
-    if (request.method !== "POST" || url.pathname !== "/compozer/feedback") {
+    if (url.pathname !== "/compozer/feedback") {
       return sendJson(response, 404, { error: "Not found" });
     }
 
@@ -91,6 +101,19 @@ export class LocalAdapterServer {
     }
 
     try {
+      if (request.method === "DELETE") {
+        const body = await readJson(request);
+        if (!isClearEnvelope(body)) {
+          return sendJson(response, 400, { error: "Invalid clear envelope" });
+        }
+        const result = await this.options.onClear(body);
+        return sendJson(response, 200, { ok: true, result });
+      }
+
+      if (request.method !== "POST") {
+        return sendJson(response, 405, { error: "Method not allowed" });
+      }
+
       const body = await readJson(request);
       if (!isEnvelope(body)) return sendJson(response, 400, { error: "Invalid feedback envelope" });
       const result = await this.options.onFeedback(body);

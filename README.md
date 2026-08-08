@@ -1,7 +1,8 @@
 # Rehash Compozer
 
-Rehash Compozer, React + Vite uygulamalarında görsel bir DOM öğesini kaynak kod konumu ve kullanıcı
-feedback'i ile bağlayan deneysel bir geliştirici aracıdır.
+Rehash Compozer, React ve Solid + Vite uygulamalarında görsel bir DOM öğesini kaynak kod konumu ve
+kullanıcı feedback'i ile bağlayan deneysel bir geliştirici aracıdır. Overlay React ile yazılmıştır
+ama React/ReactDOM dahil statik runtime olarak paketlendiği için host framework'ten bağımsızdır.
 
 ## Hızlı başlangıç
 
@@ -30,7 +31,7 @@ pnpm docs:build
 çıktıyı `website/build` altında üretir. `.github/workflows/docs-pages.yml`, `main` branch'ine yapılan
 ilgili push'larda bu çıktıyı GitHub Pages'e otomatik olarak deploy eder.
 
-## Entegrasyon
+## React entegrasyonu
 
 ```ts
 import react from "@vitejs/plugin-react";
@@ -50,21 +51,55 @@ export default defineConfig({
 ```
 
 `compozer()` orijinal JSX'i görmesi için `react()` eklentisinden önce yer almalıdır. Varsayılan
-olarak yalnızca Vite development server çalışırken aktiftir. Paket React ve React DOM 18 veya daha
-yeni bir sürümü zorunlu peer dependency olarak tanımlar.
+olarak yalnızca Vite development server çalışırken aktiftir.
+
+## Solid entegrasyonu
+
+```ts
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { compozer } from "@rehash/compozer/vite";
+
+export default defineConfig({
+  plugins: [compozer({ project: "my-solid-app" }), solid()],
+});
+```
+
+Plugin, React ve Solid Vite pluginlerini otomatik algılar. Gerekirse `framework: "react"` veya
+`framework: "solid"` ile açıkça seçilebilir.
+
+## Framework bağımsız runtime
+
+`dist/standalone.js` ve `dist/standalone.global.js`, React ve ReactDOM'u kendi içinde taşır. Bu
+yüzden Svelte, Vue, Solid veya vanilla JavaScript uygulaması yalnızca normal bir fonksiyon çağırır:
+
+```html
+<script src="https://unpkg.com/@rehash/compozer@latest/dist/standalone.global.js"></script>
+<script>
+  const unmount = RehashCompozer.mountCompozer();
+</script>
+```
+
+Bu çağrı UI'yi her uygulamadan izole bir Shadow Root içine mount eder. Ancak kaynak dosyayı bulmak
+runtime'ın tek başına çözebileceği bir problem değildir: compiler'ın DOM'a `data-compozer-id`
+yazması ve ID'nin kaynak konumunu çözen manifest endpoint'inin bulunması gerekir. React ve Solid JSX
+için Vite plugin bu iki işi birlikte yapar. CDN ile manuel mount kullanırken çift mount'u önlemek için
+`compozer({ autoMount: false })` seçilir.
 
 ## Mimari
 
-1. Vite `transform` hook'u Babel AST üzerinden gerçek DOM'a dönüşen küçük harfli JSX etiketlerine
-   `data-compozer-*` nitelikleri ekler.
-2. Runtime, `<body>` başına `<rehash-compozer>` host'unu ekler ve açık bir Shadow Root oluşturur.
+1. Vite `transform` hook'u React veya Solid compiler'ından önce çalışır ve gerçek DOM'a dönüşen küçük
+   harfli JSX etiketlerine kararlı bir `data-compozer-id` ekler.
+2. Dosya, satır, sütun, component ve framework bilgisi DOM'a taşınmaz; Vite server'daki version 1
+   manifest içinde tutulur ve `GET /__compozer/manifest` ile runtime'a verilir.
+3. Runtime, `<body>` başına `<rehash-compozer>` host'unu ekler ve açık bir Shadow Root oluşturur.
    Tailwind CSS 4 ve shadcn/ui stilleri bu root içine gömüldüğü için uygulama CSS'ine sızmaz.
-3. React overlay, inspect modu açıkken pointer altındaki en yakın enstrümante DOM öğesini highlight
+4. React overlay, inspect modu açıkken pointer altındaki en yakın enstrümante DOM öğesini highlight
    eder ve kaynak tooltip'ini gösterir. Form yalnızca öğeye tıklanınca açılır.
-4. Feedback, sayfa ve öğe snapshot'ıyla beraber önce `localStorage` içinde bekletilir.
-5. Submit, development server'daki `POST /__compozer/feedback` endpoint'ine batch gönderir.
-6. Vite middleware feedback'leri ID bazında birleştirip `.compozer/feedback.json` dosyasına yazar.
-7. “Kodda aç” aksiyonu doğrulanmış proje içi yolu `vscode://file/...` URI'sine çevirir.
+5. Feedback, sayfa ve öğe snapshot'ıyla beraber önce `localStorage` içinde bekletilir.
+6. Submit, development server'daki `POST /__compozer/feedback` endpoint'ine batch gönderir.
+7. Vite middleware feedback'leri ID bazında birleştirip `.compozer/feedback.json` dosyasına yazar.
+8. “Kodda aç” aksiyonu doğrulanmış proje içi yolu `vscode://file/...` URI'sine çevirir.
 
 ## VS Code adapter köprüsü
 
@@ -78,14 +113,17 @@ compozer({
   adapter: {
     url: "http://127.0.0.1:47321/compozer/feedback",
     token: process.env.COMPOZER_ADAPTER_TOKEN,
+    action: "generate",
   },
 })
 ```
 
-Extension feedback'i kaynak konumu içeren hazır bir agent prompt'una dönüştürür. Ayarlarda
-`compozer.adapter.agentCommand` verilirse `{ prompt, feedback, project }` payload'ı ilgili VS Code
-command'ına iletilir; verilmezse prompt extension kuyruğunda tutulur. VS Code'da `F5` ile
-**Run Rehash Compozer VS Code Adapter** launch yapılandırması başlatılabilir.
+Extension feedback'i kaynak konumu içeren hazır bir agent prompt'una dönüştürür. Varsayılan provider
+VS Code Copilot Chat'tir; yeni bir Agent conversation açılır ve prompt otomatik gönderilir. Ayarlarda
+`compozer.adapter.agentCommand` verilirse Copilot yerine `{ prompt, feedback, project }` payload'ı
+ilgili VS Code command'ına iletilir. VS Code'da `F5` ile **Run Rehash Compozer VS Code Adapter**
+launch yapılandırması başlatılabilir. Overlay'deki **Temizle** tarayıcı, JSON dosyası ve adapter
+kuyruğunu birlikte sıfırlar.
 
 ## npm sürümleme ve yayınlama
 

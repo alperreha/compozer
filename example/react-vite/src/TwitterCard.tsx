@@ -1,7 +1,16 @@
 import { useState } from "react";
 
 export function TwitterCard() {
-  const [liked] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [likes, setLikes] = useState(44);
+
+  const handleLike = () => {
+    setLiked((current) => {
+      const nextLiked = !current;
+      setLikes((count) => count + (nextLiked ? 1 : -1));
+      return nextLiked;
+    });
+  };
 
   return (
     <article className="tweet-card">
@@ -18,9 +27,8 @@ export function TwitterCard() {
         <div className="tweet-actions">
           <button type="button" aria-label="Yanıtla"><span>◯</span> 12</button>
           <button type="button" aria-label="Yeniden paylaş"><span>↻</span> 7</button>
-          {/* This intentionally does nothing, so the demo has something to report. */}
-          <button type="button" className={liked ? "liked" : ""} aria-label="Beğen">
-            <span>{liked ? "♥" : "♡"}</span> 24
+          <button type="button" className={liked ? "liked" : ""} aria-label="Beğen" onClick={handleLike}>
+            <span>{liked ? "♥" : "♡"}</span> {likes}
           </button>
           <button type="button" aria-label="Görüntülenme"><span>⌁</span> 1.2K</button>
         </div>

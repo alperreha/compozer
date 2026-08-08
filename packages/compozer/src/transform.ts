@@ -1,16 +1,22 @@
 import { transformAsync, types as t, type PluginObj } from "@babel/core";
+import { createHash } from "node:crypto";
 import path from "node:path";
+import type { CompozerFramework, SourceManifestEntry } from "./types";
 
 export const SOURCE_ATTRIBUTES = {
-  file: "data-compozer-file",
-  line: "data-compozer-line",
-  column: "data-compozer-column",
-  component: "data-compozer-component",
+  id: "data-compozer-id",
 } as const;
 
 export interface TransformSourceOptions {
   id: string;
   root: string;
+  framework?: CompozerFramework;
+}
+
+export interface TransformSourceResult {
+  code: string;
+  map: any;
+  manifest: SourceManifestEntry[];
 }
 
 function normalizePath(value: string): string {
@@ -59,7 +65,18 @@ function hasAttribute(attributes: t.JSXAttribute[], name: string): boolean {
   );
 }
 
-function sourceLocationPlugin(relativeFile: string): PluginObj {
+function sourceId(relativeFile: string, line: number, column: number): string {
+  return createHash("sha256")
+    .update(`${relativeFile}:${line}:${column}`)
+    .digest("hex")
+    .slice(0, 12);
+}
+
+function sourceLocationPlugin(
+  relativeFile: string,
+  framework: CompozerFramework,
+  manifest: SourceManifestEntry[],
+): PluginObj {
   const fallback = fallbackComponentName(relativeFile);
 
   return {
@@ -75,30 +92,31 @@ function sourceLocationPlugin(relativeFile: string): PluginObj {
         if (!node.loc) return;
 
         const attributes = node.attributes.filter(t.isJSXAttribute);
-        if (hasAttribute(attributes, SOURCE_ATTRIBUTES.file)) return;
+        if (hasAttribute(attributes, SOURCE_ATTRIBUTES.id)) return;
 
         const line = node.loc.start.line;
         const column = node.loc.start.column + 1;
         const component = componentNameFor(openingPath, fallback);
+        const id = sourceId(relativeFile, line, column);
+
+        manifest.push({ id, file: relativeFile, line, column, component, framework });
 
         node.attributes.push(
-          t.jsxAttribute(t.jsxIdentifier(SOURCE_ATTRIBUTES.file), t.stringLiteral(relativeFile)),
-          t.jsxAttribute(t.jsxIdentifier(SOURCE_ATTRIBUTES.line), t.stringLiteral(String(line))),
-          t.jsxAttribute(t.jsxIdentifier(SOURCE_ATTRIBUTES.column), t.stringLiteral(String(column))),
-          t.jsxAttribute(t.jsxIdentifier(SOURCE_ATTRIBUTES.component), t.stringLiteral(component)),
+          t.jsxAttribute(t.jsxIdentifier(SOURCE_ATTRIBUTES.id), t.stringLiteral(id)),
         );
       },
     },
   };
 }
 
-export async function transformReactSource(
+export async function transformJsxSource(
   code: string,
   options: TransformSourceOptions,
-): Promise<{ code: string; map: any } | null> {
+): Promise<TransformSourceResult | null> {
   const cleanId = options.id.split("?", 1)[0];
   const relativeFile = normalizePath(path.relative(options.root, cleanId));
   const isTypeScript = /\.[cm]?tsx?$/.test(cleanId);
+  const manifest: SourceManifestEntry[] = [];
 
   const result = await transformAsync(code, {
     filename: cleanId,
@@ -116,9 +134,12 @@ export async function transformReactSource(
       retainLines: true,
       decoratorsBeforeExport: true,
     },
-    plugins: [sourceLocationPlugin(relativeFile)],
+    plugins: [sourceLocationPlugin(relativeFile, options.framework ?? "jsx", manifest)],
   });
 
   if (!result?.code) return null;
-  return { code: result.code, map: result.map ?? null };
+  return { code: result.code, map: result.map ?? null, manifest };
 }
+
+/** @deprecated Use transformJsxSource. */
+export const transformReactSource = transformJsxSource;

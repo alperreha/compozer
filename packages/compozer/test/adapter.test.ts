@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { forwardToAdapter } from "../src/vite";
+import { clearAdapter, forwardToAdapter } from "../src/vite";
 import type { FeedbackBatch } from "../src/types";
 
 const batch: FeedbackBatch = {
@@ -23,7 +23,11 @@ afterEach(() => {
 
 describe("forwardToAdapter", () => {
   it("forwards a versioned batch with bearer authentication", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 202 });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 202,
+      json: vi.fn().mockResolvedValue({ result: { generated: true } }),
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(
@@ -31,7 +35,7 @@ describe("forwardToAdapter", () => {
         { url: "http://127.0.0.1:47321/compozer/feedback", token: "secret" },
         batch,
       ),
-    ).resolves.toEqual({ ok: true, status: 202 });
+    ).resolves.toMatchObject({ ok: true, status: 202, generated: true });
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, request] = fetchMock.mock.calls[0];
@@ -39,8 +43,35 @@ describe("forwardToAdapter", () => {
     expect(request.headers.authorization).toBe("Bearer secret");
     expect(JSON.parse(request.body)).toMatchObject({
       version: 1,
+      action: "generate",
+      feedbackFile: ".compozer/feedback.json",
       project: "test-project",
       feedbacks: [{ id: "feedback-1" }],
+    });
+  });
+
+  it("clears the editor adapter with the same authenticated endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({ ok: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      clearAdapter(
+        { url: "http://127.0.0.1:47321/compozer/feedback", token: "secret" },
+        "test-project",
+        { feedbackFile: ".compozer/feedback.json" },
+      ),
+    ).resolves.toMatchObject({ ok: true, status: 200 });
+
+    const [, request] = fetchMock.mock.calls[0];
+    expect(request.method).toBe("DELETE");
+    expect(request.headers.authorization).toBe("Bearer secret");
+    expect(JSON.parse(request.body)).toMatchObject({
+      project: "test-project",
+      feedbackFile: ".compozer/feedback.json",
     });
   });
 

@@ -3,24 +3,23 @@ id: installation
 title: Installation
 slug: /
 sidebar_position: 1
-description: Install Rehash Compozer in a React application powered by Vite.
+description: Install Rehash Compozer in a React or Solid application powered by Vite.
 ---
 
 # Install Rehash Compozer
 
-Add component-aware visual feedback to an existing React + Vite application in a few minutes.
+Add source-aware visual feedback to an existing React or Solid + Vite application in a few minutes.
 
 <div className="doc-lead">
   Rehash Compozer instruments JSX during development, then connects visible DOM elements to their
-  source file, line, column, and React component.
+  source file, line, column, and owning component through a private manifest.
 </div>
 
 ## Requirements
 
 - Node.js 20 or newer
-- React and React DOM 18 or newer
 - Vite 5 or newer
-- A JSX or TSX application
+- A React or Solid JSX/TSX application
 
 ## Add the package
 
@@ -36,7 +35,7 @@ npm install --save-dev @rehash/compozer
 yarn add --dev @rehash/compozer
 ```
 
-## Configure Vite
+## Configure React + Vite
 
 Add `compozer()` before the React plugin so it can inspect the original JSX source.
 
@@ -56,6 +55,26 @@ export default defineConfig({
 });
 ```
 
+## Configure Solid + Vite
+
+The same compiler pre-transform runs before Solid's JSX compiler. Framework detection is automatic.
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { compozer } from "@rehash/compozer/vite";
+
+export default defineConfig({
+  plugins: [
+    compozer({ project: "my-solid-app" }),
+    solid(),
+  ],
+});
+```
+
+Use `framework: "react"` or `framework: "solid"` only when a custom JSX plugin prevents automatic
+detection.
+
 :::info Development only
 Rehash Compozer is enabled only for the Vite development server by default. Production builds remain
 unchanged unless you explicitly enable it.
@@ -64,7 +83,8 @@ unchanged unless you explicitly enable it.
 :::tip No CSS setup required
 Tailwind CSS 4 and the shadcn/ui component styles are compiled into the package. The runtime mounts
 them inside its own Shadow Root, so you do not need Tailwind in your application and its reset cannot
-change your UI.
+change your UI. React and React DOM are bundled into the standalone runtime, so a Solid host does not
+need to install them.
 :::
 
 ## Start your application
@@ -76,6 +96,22 @@ pnpm dev
 Open the local URL printed by Vite. A **Feedback** control should appear in the bottom-right corner.
 The runtime prepends a `<rehash-compozer>` element to `<body>` and renders the complete overlay in
 that element's open Shadow Root.
+
+## What the compiler adds
+
+The browser DOM receives only an opaque ID:
+
+```html
+<button data-compozer-id="7a8b94d31e2f">Like</button>
+```
+
+The corresponding file, line, column, component, and framework stay in the versioned development
+manifest served at `GET /__compozer/manifest`. This keeps source metadata out of repeated HTML
+attributes and gives future compilers one shared protocol.
+
+Compiler adapter authors can import `transformJsxSource` from `@rehash/compozer/compiler`. It returns
+the still-uncompiled JSX plus the manifest entries for that module, allowing the host framework's
+own compiler to run next.
 
 <div className="next-card">
   <strong>Next</strong>

@@ -8,3 +8,5 @@ website/build
 website/.docusaurus
 packages/compozer/src/generated.css
 packages/compozer/src/generated-styles.ts
+packages/compozer/src/generated.*.css
+packages/compozer/src/generated-styles.*.ts

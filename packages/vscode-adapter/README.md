@@ -1,14 +1,15 @@
 # Rehash Compozer VS Code Adapter
 
-This desktop extension boilerplate listens only on `127.0.0.1` and receives feedback forwarded by
-the Rehash Compozer Vite plugin.
+This desktop extension listens only on `127.0.0.1`, receives feedback from the Rehash Compozer Vite
+plugin, and starts a new VS Code Copilot Chat agent conversation for each submitted batch.
 
 ## Run in an Extension Development Host
 
 1. Run `pnpm install` and `pnpm build` at the repository root.
 2. Open this repository in VS Code.
 3. Press `F5` and choose **Run Rehash Compozer VS Code Adapter**.
-4. In the new Extension Development Host, open the React project folder.
+4. Make sure **GitHub Copilot Chat** is installed and signed in in the Extension Development Host.
+5. The example React project opens automatically; start its Vite server in a terminal.
 
 The receiver URL is `http://127.0.0.1:47321/compozer/feedback`.
 
@@ -24,11 +25,32 @@ compozer({
 })
 ```
 
+When the browser's **Submit** button is selected, Vite first writes
+`.compozer/feedback.json`. It then sends a `generate` envelope to this extension. The extension:
+
+1. Keeps each item in its in-memory queue.
+2. Starts a fresh Copilot Chat conversation in agent mode.
+3. Submits one batch prompt that tells Copilot to read `.compozer/feedback.json` and the referenced
+   source files.
+
+The browser's **Temizle** action resets local storage, rewrites the JSON store with an empty
+`feedbacks` array, and clears the adapter queue. The same queue/file operation is available from the
+**Rehash Compozer: Clear Feedback** command.
+
 Run **Rehash Compozer: Set Adapter Token** in VS Code and export the same token before starting Vite. The
 token is held in VS Code `SecretStorage`, not settings JSON.
 
-Without an `agentCommand`, feedback stays in the extension queue and can be opened as a ready-made
-agent prompt. To integrate an AI extension, set `compozer.adapter.agentCommand` to a registered
+Copilot is the default editor adapter. These settings control its behavior:
+
+```json
+{
+  "compozer.adapter.copilot.autoSubmit": true,
+  "compozer.adapter.copilot.newConversation": true,
+  "compozer.adapter.copilot.mode": "agent"
+}
+```
+
+To integrate another AI editor extension later, set `compozer.adapter.agentCommand` to a registered
 VS Code command that accepts:
 
 ```ts
@@ -39,6 +61,9 @@ VS Code command that accepts:
 }
 ```
 
-For a provider-independent production integration, expose the queue through an MCP server or add a
-VS Code Language Model Tool. A direct Language Model API call can generate a response but does not
-automatically provide a full coding-agent edit/verification loop.
+The provider boundary is the `AiEditorAdapter` interface. A future Cursor adapter can implement the
+same `generate()` contract without changing the Vite or browser protocol.
+
+The Copilot integration uses VS Code's built-in `workbench.action.chat.newChat` and
+`workbench.action.chat.open` commands because the stable extension API does not expose a public
+object for creating and submitting another extension's chat conversation.

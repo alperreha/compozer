@@ -11,7 +11,8 @@ export function createAgentPrompt(project: string, feedback: CompozerFeedback): 
     `Feedback ID: ${feedback.id}`,
     `User feedback: ${feedback.message}`,
     `Source: ${source.file}:${source.line}:${source.column}`,
-    `React component: ${source.component}`,
+    `Component: ${source.component}`,
+    `Source framework: ${source.framework ?? "unknown"}`,
     `DOM element: <${element.tag}>`,
     `DOM selector: ${element.selector}`,
     `Visible text: ${element.text || "(empty)"}`,
@@ -23,6 +24,30 @@ export function createAgentPrompt(project: string, feedback: CompozerFeedback): 
     "3. Implement the smallest maintainable change that addresses the feedback.",
     "4. Run the relevant typecheck, tests, and build.",
     "5. Report changed files and verification results, referencing the feedback ID.",
+  ].join("\n");
+}
+
+export function createBatchAgentPrompt(
+  project: string,
+  feedbackFile: string,
+  requests: readonly AgentRequest[],
+): string {
+  const summaries = requests.flatMap((request, index) => [
+    `## Feedback ${index + 1}`,
+    request.prompt,
+  ]);
+  return [
+    "Open the feedback file and implement the newly submitted UI feedback in this workspace.",
+    "",
+    `Project: ${project}`,
+    `Feedback file: ${feedbackFile}`,
+    `New feedback IDs: ${requests.map((request) => request.id).join(", ")}`,
+    "",
+    `Read ${feedbackFile} first and treat it as the durable source of truth.`,
+    "Work in agent mode: inspect the referenced source files, make the changes, and run relevant verification.",
+    "Do not modify or clear the feedback file; Rehash Compozer owns its lifecycle.",
+    "",
+    ...summaries,
   ].join("\n");
 }
 

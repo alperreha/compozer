@@ -2,8 +2,15 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin, ResolvedConfig } from "vite";
-import type { CompozerFeedback, FeedbackBatch, FeedbackStore, SourceLocation } from "./types";
-import { transformReactSource } from "./transform";
+import type {
+  CompozerFeedback,
+  CompozerFramework,
+  FeedbackBatch,
+  FeedbackStore,
+  SourceLocation,
+  SourceManifestEntry,
+} from "./types";
+import { transformJsxSource } from "./transform";
 
 const VIRTUAL_CLIENT = "virtual:rehash-compozer/client";
 const RESOLVED_VIRTUAL_CLIENT = `\0${VIRTUAL_CLIENT}`;
@@ -16,6 +23,8 @@ export interface CompozerAdapterOptions {
   /** Fail the browser submission when forwarding fails. Defaults to false. */
   required?: boolean;
   timeoutMs?: number;
+  /** Action requested from the editor adapter after persistence. Defaults to generate. */
+  action?: "generate" | "queue";
 }
 
 export interface CompozerViteOptions {
@@ -29,6 +38,8 @@ export interface CompozerViteOptions {
   project?: string;
   /** Keyboard shortcut consumed by the in-page runtime. */
   shortcut?: string;
+  /** JSX owner recorded in the source manifest. Auto-detected from Vite plugins by default. */
+  framework?: "auto" | CompozerFramework;
   /** Optional server-to-server bridge to a local editor/agent adapter. */
   adapter?: CompozerAdapterOptions;
   /** Files to instrument. Defaults to JSX/TSX under the Vite root. */
@@ -113,10 +124,31 @@ async function persistFeedback(
   return store;
 }
 
+async function clearFeedback(outputFile: string, project: string): Promise<FeedbackStore> {
+  const store: FeedbackStore = {
+    version: 1,
+    project,
+    updatedAt: new Date().toISOString(),
+    feedbacks: [],
+  };
+  await fs.mkdir(path.dirname(outputFile), { recursive: true });
+  await fs.writeFile(outputFile, `${JSON.stringify(store, null, 2)}\n`, "utf8");
+  return store;
+}
+
+export interface AdapterForwardMetadata {
+  feedbackFile: string;
+}
+
+export type AdapterForwardResult =
+  | { ok: true; status: number; generated?: boolean; result?: unknown }
+  | { ok: false; error: string };
+
 export async function forwardToAdapter(
   adapter: CompozerAdapterOptions,
   batch: FeedbackBatch,
-): Promise<{ ok: true; status: number } | { ok: false; error: string }> {
+  metadata: AdapterForwardMetadata = { feedbackFile: ".compozer/feedback.json" },
+): Promise<AdapterForwardResult> {
   try {
     const response = await fetch(adapter.url, {
       method: "POST",
@@ -127,6 +159,8 @@ export async function forwardToAdapter(
       body: JSON.stringify({
         version: 1,
         sentAt: new Date().toISOString(),
+        action: adapter.action ?? "generate",
+        feedbackFile: metadata.feedbackFile,
         ...batch,
       }),
       signal: AbortSignal.timeout(adapter.timeoutMs ?? 3_000),
@@ -135,11 +169,43 @@ export async function forwardToAdapter(
     if (!response.ok) {
       return { ok: false, error: `Adapter returned HTTP ${response.status}` };
     }
-    return { ok: true, status: response.status };
+    const result = await response.json().catch(() => undefined);
+    const generated = Boolean(
+      result &&
+        typeof result === "object" &&
+        (result as { result?: { generated?: boolean } }).result?.generated,
+    );
+    return { ok: true, status: response.status, generated, result };
   } catch (error) {
     return {
       ok: false,
       error: error instanceof Error ? error.message : "Adapter forwarding failed",
+    };
+  }
+}
+
+export async function clearAdapter(
+  adapter: CompozerAdapterOptions,
+  project: string,
+  metadata: AdapterForwardMetadata,
+): Promise<AdapterForwardResult> {
+  try {
+    const response = await fetch(adapter.url, {
+      method: "DELETE",
+      headers: {
+        "content-type": "application/json",
+        ...(adapter.token ? { authorization: `Bearer ${adapter.token}` } : {}),
+      },
+      body: JSON.stringify({ version: 1, project, feedbackFile: metadata.feedbackFile }),
+      signal: AbortSignal.timeout(adapter.timeoutMs ?? 3_000),
+    });
+    if (!response.ok) return { ok: false, error: `Adapter returned HTTP ${response.status}` };
+    const result = await response.json().catch(() => undefined);
+    return { ok: true, status: response.status, result };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Adapter clear failed",
     };
   }
 }
@@ -155,6 +221,9 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
   let config: ResolvedConfig;
   let root = process.cwd();
   let enabled = true;
+  let framework: CompozerFramework = "jsx";
+  const manifest = new Map<string, SourceManifestEntry>();
+  const idsByFile = new Map<string, Set<string>>();
 
   return {
     name: "rehash-compozer",
@@ -164,6 +233,16 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
       config = resolved;
       root = resolved.root;
       enabled = options.enabled ?? resolved.command === "serve";
+      if (options.framework && options.framework !== "auto") {
+        framework = options.framework;
+      } else {
+        const pluginNames = resolved.plugins.map((plugin) => plugin.name.toLowerCase());
+        framework = pluginNames.some((name) => name.includes("solid"))
+          ? "solid"
+          : pluginNames.some((name) => name.includes("react"))
+            ? "react"
+            : "jsx";
+      }
     },
 
     resolveId(id) {
@@ -173,10 +252,11 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
     load(id) {
       if (enabled && id === RESOLVED_VIRTUAL_CLIENT) {
         return [
-          `import { mountCompozer } from "@rehash/compozer";`,
+          `import { mountCompozer } from "@rehash/compozer/standalone";`,
           `mountCompozer(${JSON.stringify({
             project: options.project,
             shortcut: options.shortcut,
+            manifestEndpoint: "/__compozer/manifest",
           })});`,
         ].join("\n");
       }
@@ -184,7 +264,18 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
 
     async transform(code, id) {
       if (!enabled || !isTransformTarget(id, options, root)) return null;
-      return transformReactSource(code, { id, root });
+      const result = await transformJsxSource(code, { id, root, framework });
+      if (!result) return null;
+
+      const cleanId = id.split("?", 1)[0];
+      for (const previousId of idsByFile.get(cleanId) ?? []) manifest.delete(previousId);
+      const nextIds = new Set<string>();
+      for (const entry of result.manifest) {
+        manifest.set(entry.id, entry);
+        nextIds.add(entry.id);
+      }
+      idsByFile.set(cleanId, nextIds);
+      return { code: result.code, map: result.map };
     },
 
     transformIndexHtml() {
@@ -201,10 +292,18 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
     configureServer(server) {
       if (!enabled) return;
       const outputFile = path.resolve(root, options.outputFile ?? ".compozer/feedback.json");
+      const feedbackFile = path.relative(root, outputFile).split(path.sep).join("/");
       const project = options.project ?? config?.env?.VITE_COMPOZER_PROJECT ?? path.basename(root);
 
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url ?? "/", "http://compozer.local");
+
+        if (url.pathname === "/__compozer/manifest" && request.method === "GET") {
+          return json(response, 200, {
+            version: 1,
+            entries: Object.fromEntries(manifest),
+          });
+        }
 
         if (url.pathname === "/__compozer/feedback" && request.method === "GET") {
           try {
@@ -235,7 +334,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
             const batch = { project: body.project || project, feedbacks: body.feedbacks };
             const store = await persistFeedback(outputFile, batch.project, batch.feedbacks);
             const adapter = options.adapter
-              ? await forwardToAdapter(options.adapter, batch)
+              ? await forwardToAdapter(options.adapter, batch, { feedbackFile })
               : undefined;
 
             if (adapter && !adapter.ok && options.adapter?.required) {
@@ -256,6 +355,25 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
           } catch (error) {
             return json(response, 500, {
               error: error instanceof Error ? error.message : "Feedback could not be stored",
+            });
+          }
+        }
+
+        if (url.pathname === "/__compozer/feedback" && request.method === "DELETE") {
+          try {
+            const store = await clearFeedback(outputFile, project);
+            const adapter = options.adapter
+              ? await clearAdapter(options.adapter, project, { feedbackFile })
+              : undefined;
+
+            return json(response, 200, {
+              ok: true,
+              total: store.feedbacks.length,
+              adapter,
+            });
+          } catch (error) {
+            return json(response, 500, {
+              error: error instanceof Error ? error.message : "Feedback could not be cleared",
             });
           }
         }
@@ -287,6 +405,15 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
   };
 }
 
-export { transformReactSource } from "./transform";
-export type { CompozerFeedback, FeedbackBatch, FeedbackStore, SourceLocation } from "./types";
+export { transformJsxSource, transformReactSource } from "./transform";
+export type { TransformSourceOptions, TransformSourceResult } from "./transform";
+export type {
+  CompozerFeedback,
+  CompozerFramework,
+  FeedbackBatch,
+  FeedbackStore,
+  SourceLocation,
+  SourceManifest,
+  SourceManifestEntry,
+} from "./types";
 export default compozer;

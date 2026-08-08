@@ -7,7 +7,7 @@ const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "Rehash Compozer",
-  tagline: "Component-aware visual feedback for React and Vite",
+  tagline: "Source-aware visual feedback for React, Solid, and Vite",
   url: `https://${repositoryOwner}.github.io`,
   baseUrl: userOrOrganizationPage ? "/" : `/${repositoryName}/`,
   organizationName: repositoryOwner,
@@ -43,7 +43,7 @@ const config = {
     metadata: [
       {
         name: "description",
-        content: "Install Rehash Compozer and collect source-aware visual feedback in React and Vite.",
+        content: "Install Rehash Compozer and collect source-aware visual feedback in React, Solid, and Vite.",
       },
     ],
     announcementBar: {

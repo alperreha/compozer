@@ -2,7 +2,7 @@
   "name": "rehash-compozer-workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "Component-aware visual feedback for React and Vite",
+  "description": "Source-aware visual feedback for React, Solid, and Vite",
   "type": "module",
   "scripts": {
     "build": "pnpm --filter @rehash/compozer build && pnpm --filter @rehash/compozer-vscode-adapter build",
@@ -18,6 +18,7 @@
   },
   "keywords": [
     "react",
+    "solid",
     "vite",
     "feedback",
     "developer-tools"

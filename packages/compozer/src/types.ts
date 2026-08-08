@@ -3,6 +3,18 @@ export interface SourceLocation {
   line: number;
   column: number;
   component: string;
+  framework?: CompozerFramework;
+}
+
+export type CompozerFramework = "react" | "solid" | "jsx";
+
+export interface SourceManifestEntry extends SourceLocation {
+  id: string;
+}
+
+export interface SourceManifest {
+  version: 1;
+  entries: Record<string, SourceManifestEntry>;
 }
 
 export interface ElementSnapshot {
@@ -41,6 +53,7 @@ export interface FeedbackStore {
 export interface CompozerOverlayOptions {
   endpoint?: string;
   openEndpoint?: string;
+  manifestEndpoint?: string;
   project?: string;
   storageKey?: string;
   /** Use "mod" to accept either Command or Ctrl. */
