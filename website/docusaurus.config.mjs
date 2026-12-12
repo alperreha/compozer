@@ -8,6 +8,7 @@ const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "Rehash Compozer",
+  favicon: "img/mark.svg",
   customFields: {
     agentInstructions: readFileSync(new URL("../packages/compozer/INSTRUCTIONS.md", import.meta.url), "utf8"),
   },
@@ -17,7 +18,6 @@ const config = {
   organizationName: repositoryOwner,
   projectName: repositoryName,
   deploymentBranch: "gh-pages",
-  trailingSlash: false,
   onBrokenLinks: "throw",
   onBrokenAnchors: "throw",
 
@@ -26,16 +26,27 @@ const config = {
     locales: ["en"],
   },
 
+  plugins: [
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: ["usage", "adapters", "agent-setup"].map((slug) => ({
+          from: `/${slug}`,
+          to: `/docs/${slug}/`,
+        })),
+      },
+    ],
+  ],
+
   presets: [
     [
       "classic",
       {
         docs: {
-          routeBasePath: "/",
+          routeBasePath: "docs",
           sidebarPath: "./sidebars.mjs",
         },
         blog: false,
-        pages: false,
         theme: {
           customCss: "./src/css/custom.css",
         },
@@ -50,35 +61,56 @@ const config = {
         content: "Install Rehash Compozer and collect source-aware visual feedback in React, Solid, and Vite.",
       },
     ],
-    announcementBar: {
-      id: "early_preview",
-      content: "Rehash Compozer is in early preview — APIs may evolve before 1.0.",
-      backgroundColor: "#2563eb",
-      textColor: "#ffffff",
-      isCloseable: true,
-    },
     navbar: {
-      title: "REHASH COMPOZER",
+      title: "Compozer",
+      logo: { alt: "", src: "img/mark.svg", width: 32, height: 32 },
       items: [
-        { type: "doc", docId: "installation", label: "Installation", position: "left" },
-        { type: "doc", docId: "usage", label: "Usage", position: "left" },
-        { type: "doc", docId: "adapters", label: "Adapters & Node.js", position: "left" },
-        { type: "doc", docId: "agent-setup", label: "Agent instructions", position: "left" },
+        { to: "/", label: "Overview", position: "left", exact: true },
+        { to: "/docs/", activeBaseRegex: "/docs(/usage)?/?$", label: "Docs", position: "left" },
+        { to: "/docs/adapters/", label: "Adapters", position: "left" },
+        { to: "/docs/agent-setup/", label: "For agents", position: "left" },
         {
           href: `https://github.com/${repositoryOwner}/${repositoryName}`,
           label: "GitHub",
           position: "right",
+          className: "repo-link",
         },
       ],
     },
     footer: {
-      style: "dark",
-      copyright: `Rehash Compozer · ${new Date().getFullYear()}`,
+      links: [
+        {
+          title: "Documentation",
+          items: [
+            { label: "Installation", to: "/docs" },
+            { label: "Usage", to: "/docs/usage" },
+            { label: "Adapters and Node.js", to: "/docs/adapters" },
+          ],
+        },
+        {
+          title: "Resources",
+          items: [
+            { label: "Agent instructions", to: "/docs/agent-setup" },
+            { label: "Examples", href: `https://github.com/${repositoryOwner}/${repositoryName}/tree/main/examples` },
+            { label: "Compiler protocol", href: `https://github.com/${repositoryOwner}/${repositoryName}/blob/main/packages/compozer/PROTOCOL.md` },
+          ],
+        },
+        {
+          title: "Project",
+          items: [
+            { label: "GitHub", href: `https://github.com/${repositoryOwner}/${repositoryName}` },
+            { label: "Report an issue", href: `https://github.com/${repositoryOwner}/${repositoryName}/issues` },
+            { label: "MIT license", href: `https://github.com/${repositoryOwner}/${repositoryName}/blob/main/LICENSE` },
+          ],
+        },
+      ],
+      logo: { alt: "Compozer home", src: "img/mark.svg", width: 32, height: 32 },
+      copyright: `Rehash Compozer © ${new Date().getFullYear()}`,
     },
     colorMode: {
-      defaultMode: "dark",
+      defaultMode: "light",
       disableSwitch: false,
-      respectPrefersColorScheme: true,
+      respectPrefersColorScheme: false,
     },
     prism: {
       theme: prismThemes.github,

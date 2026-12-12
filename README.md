@@ -4,7 +4,7 @@ Select an element in a running app, find the file and line that rendered it, and
 for a developer or coding agent. Compozer supports React, Solid and generic JSX on Vite.
 The inspector uses native browser APIs and renders its controls inside a Shadow Root.
 
-[Documentation](https://alperreha.github.io/compozer/) ·
+[Documentation](https://alperreha.github.io/compozer/docs/) ·
 [Agent installation instructions](./packages/compozer/INSTRUCTIONS.md) ·
 [Adapters and Node.js](./website/docs/adapters.mdx)
 

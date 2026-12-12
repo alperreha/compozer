@@ -1,6 +1,9 @@
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
-  docs: ["installation", "usage", "adapters", "agent-setup"],
+  docs: [
+    { type: "category", label: "Getting started", collapsible: false, items: ["installation", "usage"] },
+    { type: "category", label: "Integrations", collapsible: false, items: ["adapters", "agent-setup"] },
+  ],
 };
 
 export default sidebars;

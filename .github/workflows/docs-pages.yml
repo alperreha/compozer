@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "packages/compozer/src/runtime/copy.ts"
       - "packages/compozer/INSTRUCTIONS.md"
       - "package.json"
       - "pnpm-lock.yaml"

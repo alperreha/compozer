@@ -39,8 +39,8 @@ function App() {
         class="docs-link"
         href={
           import.meta.env.DEV
-            ? "http://localhost:3000/compozer/"
-            : "https://alperreha.github.io/compozer/"
+            ? "http://localhost:3000/compozer/docs/"
+            : "https://alperreha.github.io/compozer/docs/"
         }
         target="_blank"
         rel="noreferrer"
