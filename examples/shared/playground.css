@@ -54,3 +54,27 @@ button { font: inherit; }
   .hero h1 { font-size: clamp(48px, 14vw, 74px); }
   .demo-stage { min-height: 430px; }
 }
+
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choices button {
+  padding: 10px 18px;
+  border: 1px solid #52525b;
+  border-radius: 10px;
+  background: #24232c;
+  color: #f8f7ff;
+  cursor: pointer;
+}
+.choices button:hover { border-color: #a78bfa; }
+.choices button[aria-pressed="true"] { background: #6d28d9; border-color: #a78bfa; }
+
+.docs-link {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  right: clamp(24px, 7vw, 110px);
+  color: #c4b5fd;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.docs-link:hover, .docs-link:focus-visible { text-decoration: underline; }

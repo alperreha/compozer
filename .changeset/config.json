@@ -10,6 +10,8 @@
   "ignore": [
     "@rehash/compozer-docs",
     "@rehash/compozer-example-react-vite",
+    "@rehash/compozer-example-solid-vite",
+    "@rehash/compozer-example-jsx-vite",
     "@rehash/compozer-vscode-adapter"
   ]
 }

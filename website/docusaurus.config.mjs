@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { themes as prismThemes } from "prism-react-renderer";
 
 const repository = process.env.GITHUB_REPOSITORY || "alperreha/compozer";
@@ -7,6 +8,9 @@ const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "Rehash Compozer",
+  customFields: {
+    agentInstructions: readFileSync(new URL("../packages/compozer/INSTRUCTIONS.md", import.meta.url), "utf8"),
+  },
   tagline: "Source-aware visual feedback for React, Solid, and Vite",
   url: `https://${repositoryOwner}.github.io`,
   baseUrl: userOrOrganizationPage ? "/" : `/${repositoryName}/`,
@@ -58,6 +62,8 @@ const config = {
       items: [
         { type: "doc", docId: "installation", label: "Installation", position: "left" },
         { type: "doc", docId: "usage", label: "Usage", position: "left" },
+        { type: "doc", docId: "adapters", label: "Adapters & Node.js", position: "left" },
+        { type: "doc", docId: "agent-setup", label: "Agent instructions", position: "left" },
         {
           href: `https://github.com/${repositoryOwner}/${repositoryName}`,
           label: "GitHub",

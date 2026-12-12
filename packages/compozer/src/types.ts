@@ -6,7 +6,7 @@ export interface SourceLocation {
   framework?: CompozerFramework;
 }
 
-export type CompozerFramework = "react" | "solid" | "jsx";
+export type CompozerFramework = "react" | "solid" | "jsx" | (string & {});
 
 export interface SourceManifestEntry extends SourceLocation {
   id: string;

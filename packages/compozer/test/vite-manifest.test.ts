@@ -59,3 +59,27 @@ describe("compozer Vite manifest protocol", () => {
     expect(next).not.toHaveBeenCalled();
   });
 });
+
+it("serves the client and manifest below an existing Vite base", async () => {
+  const plugin = compozer() as any;
+  plugin.configResolved({ root: "/app", base: "/shop/", command: "serve", plugins: [] });
+  expect(plugin.transformIndexHtml()[0].attrs.src).toMatch(/^\/shop\/@id\//);
+  const code = plugin.load(plugin.resolveId("virtual:rehash-compozer/client"));
+  for (const route of ["manifest", "feedback", "open"])
+    expect(code).toContain("/shop/__compozer/" + route);
+  let handle: any;
+  plugin.configureServer({
+    middlewares: {
+      use(fn: any) {
+        handle = fn;
+      },
+    },
+  });
+  const end = vi.fn();
+  await handle(
+    { url: "/shop/__compozer/manifest", method: "GET" },
+    { setHeader() {}, end },
+    vi.fn(),
+  );
+  expect(JSON.parse(end.mock.calls[0][0])).toEqual({ version: 1, entries: {} });
+});

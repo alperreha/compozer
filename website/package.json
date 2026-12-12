@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "docusaurus start --no-open --port 3000",
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",

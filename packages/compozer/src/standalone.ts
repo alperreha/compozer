@@ -1,9 +1,7 @@
-import { mountCompozer as mountReactOverlay } from "./overlay";
+import { mountCompozer } from "./runtime/mount";
 import type { CompozerOverlayOptions } from "./types";
 
-export function mountCompozer(options: CompozerOverlayOptions = {}): () => void {
-  return mountReactOverlay(options);
-}
+export { mountCompozer };
 
 export function autoMountCompozer(options: CompozerOverlayOptions = {}): () => void {
   let unmount: (() => void) | undefined;

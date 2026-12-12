@@ -13,20 +13,49 @@ location you selected.
 
 ## Inspect and select
 
-1. Press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> on macOS, or
+1. Choose **Inspect** or press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> on macOS, or
    <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> on Windows and Linux.
 2. Move the pointer across the page. Rehash Compozer highlights the element under the pointer.
 3. Read its HTML tag, owning component, source file, and line from the tooltip.
 4. Click the element to lock the selection and open the feedback form.
-5. Choose **Kodda aç** to jump to the source in VS Code, or write a note and choose
-   **Feedback bırak**.
+5. Choose **Open in editor** to jump to the source in VS Code, or write a note and choose
+   **Save note**.
 
 Press <kbd>Escape</kbd> once to cancel a locked selection. Press it again to leave inspect mode.
 
+## Copy for AI
+
+For a quick handoff, click **Copy for AI** after saving one or more notes. Paste the resulting
+Markdown into Copilot Chat or any other agent conversation with access to your project.
+
+Open **Notes** to choose a subset and check the prompt preview. New pending notes are selected
+by default. Submitted notes stay available for manual selection. Each comment travels with the
+element it describes. Copying leaves your notes unchanged and makes no submission request.
+
+```markdown title="Example excerpt"
+## Note cz_001
+
+- Source: src/Cart.tsx:12:5
+- Component: Cart (react)
+- Route: /cart
+- Element: <button>
+- Selector: "main > button"
+- Visible text: "Add to cart"
+
+Requested change
+
+> Add a cart icon before the label.
+```
+
+Check for sensitive content in notes, page text, selectors and paths before sharing. The prompt
+omits the host, query string and fragment. If the browser blocks clipboard access, the preview
+opens with the text selected. Press **Ctrl+C** or **Cmd+C** to copy manually.
+
 ## Submit feedback
 
-Saved notes first enter a browser-local queue. Select **Submit** to send pending feedback to the
-Vite development server.
+**Submit** is optional. It sends **all pending notes** to the Vite development server, regardless
+of which notes you selected for copying. Unlike the clipboard prompt, the stored record includes
+the full page URL. Add `.compozer/` to your app's `.gitignore` before saving local feedback files.
 
 By default, the server writes them to:
 
@@ -52,8 +81,8 @@ and a short visible-text snapshot.
 
 ## Use the standalone mount API
 
-The UI is authored in React, but the published standalone build bundles React and React DOM. To a
-host framework it is just a JavaScript function that returns an unmount callback:
+The standalone inspector uses native DOM APIs. Mount it after the document body is ready.
+The function returns a callback that removes the inspector and its listeners.
 
 ```ts
 import { mountCompozer } from "@rehash/compozer";
@@ -112,7 +141,7 @@ in the VS Code window that runs the adapter.
 }
 ```
 
-Select **Temizle** in the overlay to clear browser storage, `.compozer/feedback.json`, and the VS Code
+Select **Clear** in the overlay to clear browser storage, `.compozer/feedback.json`, and the VS Code
 adapter queue as one operation. VS Code also contributes a **Rehash Compozer: Clear Feedback**
 command.
 
@@ -138,6 +167,7 @@ flow for remote preview or staging environments.
 | `outputFile` | `.compozer/feedback.json` | Local feedback store |
 | `autoMount` | `true` | Automatically mounts the overlay |
 | `framework` | `auto` | Detects `react`, `solid`, or records generic `jsx` |
+| `compilerAdapters` | `[]` | Runs the first matching custom adapter before falling back to JSX |
 | `adapter` | `undefined` | Forwards batches to an editor or agent receiver |
 
 Runtime `mountCompozer()` also accepts `endpoint`, `openEndpoint`, `manifestEndpoint`, `storageKey`,

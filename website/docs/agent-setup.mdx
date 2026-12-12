@@ -1,0 +1,22 @@
+---
+id: agent-setup
+title: Agent instructions
+slug: /agent-setup
+description: Copy a complete setup task for an AI coding agent working in an existing Vite project.
+---
+
+import CodeBlock from '@theme/CodeBlock';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+
+# Agent instructions
+
+Open your existing frontend workspace in Copilot Chat or another coding agent. Copy the
+instructions below into the conversation. The agent will check the build tool, preserve
+your Vite configuration and verify the integration.
+
+<CodeBlock language="markdown" title="INSTRUCTIONS.md">{useDocusaurusContext().siteConfig.customFields.agentInstructions}</CodeBlock>
+
+The same [Markdown file](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md)
+ships with the package at `node_modules/@rehash/compozer/INSTRUCTIONS.md`.
+
+After setup, use [Copy for AI](./usage.mdx) to share notes about specific elements.

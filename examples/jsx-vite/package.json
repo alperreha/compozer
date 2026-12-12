@@ -1,0 +1,13 @@
+{
+  "name": "@rehash/compozer-example-jsx-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@rehash/compozer": "workspace:*",
+    "vite": "^7.0.0"
+  }
+}
