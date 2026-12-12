@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { compozer } from "@rehash/compozer/vite";
 
 export default defineConfig({
+  server: { port: 5173, strictPort: true },
   plugins: [
     // Rehash Compozer must see the original JSX before React's transform.
     compozer({

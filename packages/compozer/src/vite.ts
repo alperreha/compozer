@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Plugin, ResolvedConfig } from "vite";
+import type { Plugin } from "vite";
 import type {
   CompozerFeedback,
   CompozerFramework,
@@ -10,7 +10,7 @@ import type {
   SourceLocation,
   SourceManifestEntry,
 } from "./types";
-import { transformJsxSource } from "./transform";
+import { jsxAdapter, transformWithAdapter, type CompilerAdapter } from "./transform";
 
 const VIRTUAL_CLIENT = "virtual:rehash-compozer/client";
 const RESOLVED_VIRTUAL_CLIENT = `\0${VIRTUAL_CLIENT}`;
@@ -40,6 +40,8 @@ export interface CompozerViteOptions {
   shortcut?: string;
   /** JSX owner recorded in the source manifest. Auto-detected from Vite plugins by default. */
   framework?: "auto" | CompozerFramework;
+  /** First matching adapter wins. The built-in JSX adapter runs last. */
+  compilerAdapters?: readonly CompilerAdapter[];
   /** Optional server-to-server bridge to a local editor/agent adapter. */
   adapter?: CompozerAdapterOptions;
   /** Files to instrument. Defaults to JSX/TSX under the Vite root. */
@@ -57,7 +59,8 @@ function matches(value: string, pattern: RegExp | RegExp[] | undefined): boolean
 
 function isTransformTarget(id: string, options: CompozerViteOptions, root: string): boolean {
   const cleanId = id.split("?", 1)[0];
-  if (!/\.[jt]sx$/.test(cleanId)) return false;
+  if (!path.isAbsolute(cleanId) || id.includes("\0")) return false;
+  if (/[?&](raw|url|worker|sharedworker)(?:[=&]|$)/.test(id)) return false;
   if (cleanId.includes("/node_modules/") || cleanId.includes("/.compozer/")) return false;
   if (!path.resolve(cleanId).startsWith(`${path.resolve(root)}${path.sep}`)) return false;
   if (matches(cleanId, options.exclude)) return false;
@@ -218,20 +221,22 @@ function safeSourcePath(root: string, source: SourceLocation): string | null {
 }
 
 export function compozer(options: CompozerViteOptions = {}): Plugin {
-  let config: ResolvedConfig;
   let root = process.cwd();
+  let base = "/";
+  let project = "";
   let enabled = true;
   let framework: CompozerFramework = "jsx";
-  const manifest = new Map<string, SourceManifestEntry>();
-  const idsByFile = new Map<string, Set<string>>();
+  const adapters = [...(options.compilerAdapters ?? []), jsxAdapter];
+  const modules = new Map<string, SourceManifestEntry[]>();
 
   return {
     name: "rehash-compozer",
     enforce: "pre",
 
     configResolved(resolved) {
-      config = resolved;
       root = resolved.root;
+      base = resolved.base || "/";
+      project = options.project ?? resolved.env?.VITE_COMPOZER_PROJECT ?? path.basename(root);
       enabled = options.enabled ?? resolved.command === "serve";
       if (options.framework && options.framework !== "auto") {
         framework = options.framework;
@@ -253,29 +258,37 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
       if (enabled && id === RESOLVED_VIRTUAL_CLIENT) {
         return [
           `import { mountCompozer } from "@rehash/compozer/standalone";`,
-          `mountCompozer(${JSON.stringify({
-            project: options.project,
+          `const unmount = mountCompozer(${JSON.stringify({
+            project,
             shortcut: options.shortcut,
-            manifestEndpoint: "/__compozer/manifest",
+            endpoint: `${base}__compozer/feedback`,
+            openEndpoint: `${base}__compozer/open`,
+            manifestEndpoint: `${base}__compozer/manifest`,
           })});`,
+          'if (import.meta.hot) {',
+          '  import.meta.hot.dispose(unmount);',
+          '  import.meta.hot.on("vite:afterUpdate", () => window.dispatchEvent(new Event("compozer:refresh")));',
+          '}',
         ].join("\n");
       }
     },
 
     async transform(code, id) {
       if (!enabled || !isTransformTarget(id, options, root)) return null;
-      const result = await transformJsxSource(code, { id, root, framework });
-      if (!result) return null;
-
-      const cleanId = id.split("?", 1)[0];
-      for (const previousId of idsByFile.get(cleanId) ?? []) manifest.delete(previousId);
-      const nextIds = new Set<string>();
-      for (const entry of result.manifest) {
-        manifest.set(entry.id, entry);
-        nextIds.add(entry.id);
+      const file = id.split("?", 1)[0];
+      const adapter = adapters.find((candidate) => candidate.supports(file));
+      if (!adapter) return null;
+      const result = await transformWithAdapter(adapter, code, { id: file, root, framework });
+      if (!result) {
+        modules.delete(file);
+        return null;
       }
-      idsByFile.set(cleanId, nextIds);
+      modules.set(file, result.manifest);
       return { code: result.code, map: result.map };
+    },
+
+    watchChange(id, change) {
+      if (change.event === "delete") modules.delete(id.split("?", 1)[0]);
     },
 
     transformIndexHtml() {
@@ -283,7 +296,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
       return [
         {
           tag: "script",
-          attrs: { type: "module", src: `/@id/__x00__${VIRTUAL_CLIENT}` },
+          attrs: { type: "module", src: `${base}@id/__x00__${VIRTUAL_CLIENT}` },
           injectTo: "body",
         },
       ];
@@ -293,16 +306,20 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
       if (!enabled) return;
       const outputFile = path.resolve(root, options.outputFile ?? ".compozer/feedback.json");
       const feedbackFile = path.relative(root, outputFile).split(path.sep).join("/");
-      const project = options.project ?? config?.env?.VITE_COMPOZER_PROJECT ?? path.basename(root);
 
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url ?? "/", "http://compozer.local");
+        // This middleware runs before Vite strips the configured base path.
+        if (base !== "/" && url.pathname.startsWith(base)) {
+          url.pathname = "/" + url.pathname.slice(base.length);
+        }
 
         if (url.pathname === "/__compozer/manifest" && request.method === "GET") {
-          return json(response, 200, {
-            version: 1,
-            entries: Object.fromEntries(manifest),
-          });
+          const entries: Record<string, SourceManifestEntry> = {};
+          for (const sources of modules.values()) {
+            for (const entry of sources) entries[entry.id] = entry;
+          }
+          return json(response, 200, { version: 1, entries });
         }
 
         if (url.pathname === "/__compozer/feedback" && request.method === "GET") {
@@ -406,7 +423,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
 }
 
 export { transformJsxSource, transformReactSource } from "./transform";
-export type { TransformSourceOptions, TransformSourceResult } from "./transform";
+export type { CompilerAdapter, TransformContext, TransformSourceOptions, TransformSourceResult } from "./transform";
 export type {
   CompozerFeedback,
   CompozerFramework,

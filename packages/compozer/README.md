@@ -1,9 +1,18 @@
 # Rehash Compozer
 
-Source-aware visual feedback for React and Solid applications running on Vite.
+Select elements in an existing React or Solid app on Vite and copy source-aware feedback into
+Copilot Chat or another AI assistant.
+
+[Installation guide](https://alperreha.github.io/compozer/) ·
+[Agent instructions](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md)
+
+## Install in an existing app
+
+The npm package includes `INSTRUCTIONS.md` for coding agents. Add the plugin to your existing
+Vite config before the framework plugin. Leave the other plugins and app components in place.
 
 ```bash
-pnpm add -D @rehash/compozer
+npm install -D @rehash/compozer
 ```
 
 ```ts
@@ -25,18 +34,26 @@ is automatic; `framework: "react"` or `framework: "solid"` can be set explicitly
 The pre-transform assigns each intrinsic JSX element a stable `data-compozer-id`. File paths and
 source positions stay in the development server's versioned manifest at
 `GET /__compozer/manifest`; they are not repeated throughout the DOM. The runtime prepends a
-`<rehash-compozer>` host to `<body>`, creates an open Shadow Root, and mounts its self-contained React
-UI inside it. The host app does not need React, Tailwind, or shadcn/ui.
+`<rehash-compozer>` host to `<body>`, creates an open Shadow Root, and renders its controls using native
+DOM APIs and scoped CSS. Only the optional React component wrapper imports React.
 
-Press `Command + Shift + C` on macOS or `Ctrl + Shift + C` on Windows/Linux. Drafts are stored in
-`localStorage`; **Submit** persists them to `.compozer/feedback.json` through Vite middleware.
-When the localhost VS Code adapter is configured, the same Submit starts a new Copilot Chat agent
-conversation with the feedback file and source locations. **Temizle** clears browser state, the JSON
-file, and the adapter queue together.
+## Copy notes into an AI conversation
+
+1. Click **Inspect** or press **Cmd/Ctrl + Shift + C** and select a native element.
+2. Write a comment and click **Save note**. Repeat for other elements.
+3. Open **Notes** to review or select notes. Check for sensitive text before sharing.
+4. Click **Copy for AI** and paste the prompt into your chosen chat. The browser copies the note,
+   source location, component, route and element context. It omits URL queries and fragments.
+
+Copying requires no external service and leaves pending notes in `localStorage`. If the browser
+denies clipboard access, copy the selected preview manually.
+
+**Submit** optionally saves all pending notes to `.compozer/feedback.json` and forwards them
+to a configured editor adapter. **Clear** resets browser notes, the file and the adapter queue.
 
 ## Manual or CDN mount
 
-The published standalone file bundles React and React DOM and exposes a plain JavaScript API:
+The standalone script exposes a plain JavaScript API without framework dependencies.
 
 ```html
 <script src="https://unpkg.com/@rehash/compozer@latest/dist/standalone.global.js"></script>

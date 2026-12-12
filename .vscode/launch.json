@@ -7,7 +7,7 @@
       "request": "launch",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}/packages/vscode-adapter",
-        "${workspaceFolder}/example/react-vite"
+        "${workspaceFolder}/examples/react-vite"
       ],
       "outFiles": [
         "${workspaceFolder}/packages/vscode-adapter/dist/**/*.js"

@@ -8,36 +8,44 @@ description: Install Rehash Compozer in a React or Solid application powered by 
 
 # Install Rehash Compozer
 
-Add source-aware visual feedback to an existing React or Solid + Vite application in a few minutes.
+Click a rendered element, write a note and copy its source location into Copilot Chat or
+any other coding assistant. Keep the React or Solid app you already have.
 
 <div className="doc-lead">
-  Rehash Compozer instruments JSX during development, then connects visible DOM elements to their
-  source file, line, column, and owning component through a private manifest.
+  <strong>Already working with an agent?</strong> Give it the <a href="./agent-setup">setup instructions</a>
+  {' '}to install Compozer and verify the integration in your workspace.
 </div>
 
-## Requirements
+## Check your project
 
-- Node.js 20 or newer
-- Vite 5 or newer
-- A React or Solid JSX/TSX application
+- Use the frontend workspace where Vite serves the page. Use the Node.js version required by
+  your Vite release. The package declares Node 18+ and Vite 5+. The examples use Node 22 and Vite 7.
+- Start with an existing React, Solid or generic JSX app using `.jsx` or `.tsx` under the Vite root.
+  Automatic mounting requires Vite to process the page HTML.
+- For different build tools or server-rendered pages, check [adapter support](./adapters.mdx).
 
 ## Add the package
 
-```bash title="Terminal"
+Run one command in the app directory using the existing package manager.
+
+```bash title="npm"
+npm install -D @rehash/compozer
+```
+
+```bash title="pnpm"
 pnpm add -D @rehash/compozer
 ```
 
-You can use npm or Yarn instead:
-
-```bash
-npm install --save-dev @rehash/compozer
-# or
-yarn add --dev @rehash/compozer
+```bash title="Yarn"
+yarn add -D @rehash/compozer
 ```
+
+Keep the existing config, aliases, server options, base and plugins. Add one import and
+place `compozer()` before the existing framework plugin. The examples show minimal ESM configs.
 
 ## Configure React + Vite
 
-Add `compozer()` before the React plugin so it can inspect the original JSX source.
+The React entry point and components stay unchanged.
 
 ```ts title="vite.config.ts"
 import react from "@vitejs/plugin-react";
@@ -45,13 +53,7 @@ import { defineConfig } from "vite";
 import { compozer } from "@rehash/compozer/vite";
 
 export default defineConfig({
-  plugins: [
-    compozer({
-      project: "my-react-app",
-      shortcut: "mod+shift+c",
-    }),
-    react(),
-  ],
+  plugins: [compozer(), react()],
 });
 ```
 
@@ -65,10 +67,7 @@ import solid from "vite-plugin-solid";
 import { compozer } from "@rehash/compozer/vite";
 
 export default defineConfig({
-  plugins: [
-    compozer({ project: "my-solid-app" }),
-    solid(),
-  ],
+  plugins: [compozer(), solid()],
 });
 ```
 
@@ -81,40 +80,39 @@ unchanged unless you explicitly enable it.
 :::
 
 :::tip No CSS setup required
-Tailwind CSS 4 and the shadcn/ui component styles are compiled into the package. The runtime mounts
-them inside its own Shadow Root, so you do not need Tailwind in your application and its reset cannot
-change your UI. React and React DOM are bundled into the standalone runtime, so a Solid host does not
-need to install them.
+The inspector uses browser APIs and scoped CSS in a Shadow Root. Both standalone formats
+work without React, React DOM or a CSS framework.
 :::
 
 ## Start your application
 
-```bash
-pnpm dev
-```
+Restart your existing development command, for example `npm run dev` or `pnpm dev`.
 
-Open the local URL printed by Vite. A **Feedback** control should appear in the bottom-right corner.
+Open the local URL printed by Vite. An **Inspect** control should appear in the bottom-right corner.
 The runtime prepends a `<rehash-compozer>` element to `<body>` and renders the complete overlay in
 that element's open Shadow Root.
 
-## What the compiler adds
+## Verify the integration
 
-The browser DOM receives only an opaque ID:
+1. Choose **Inspect**, hover over a native button and click it. Compare the reported
+   source file, line and column to the original JSX.
+2. Choose **Save note**, then **Copy for AI**. Paste into an editor and check the comment,
+   route, selector and component. No submit step is needed.
+3. Run your existing production build. The inspector and `data-compozer-id` attributes
+   should be absent by default.
 
-```html
-<button data-compozer-id="7a8b94d31e2f">Like</button>
-```
+## Troubleshooting
 
-The corresponding file, line, column, component, and framework stay in the versioned development
-manifest served at `GET /__compozer/manifest`. This keeps source metadata out of repeated HTML
-attributes and gives future compilers one shared protocol.
-
-Compiler adapter authors can import `transformJsxSource` from `@rehash/compozer/compiler`. It returns
-the still-uncompiled JSX plus the manifest entries for that module, allowing the host framework's
-own compiler to run next.
+- **No toolbar** — Restart Vite after changing its config. Check that Vite handles the HTML
+  and that `autoMount` was not disabled. For custom HTML, see [manual mounting](./usage.mdx#use-the-standalone-mount-api).
+- **No source label** — Check the plugin order and look for `data-compozer-id` on a native
+  element. Look up the ID in [the development manifest](./adapters.mdx#local-endpoints).
+- **ESM import error** — Use a Vite config with an ESM extension such as `.mts` or `.mjs`.
+  Preserve any explicit config paths in scripts.
+- **Clipboard blocked** — Use the selected text in the prompt preview and copy manually.
 
 <div className="next-card">
   <strong>Next</strong>
-  <span>Learn how to inspect components, submit feedback, and connect VS Code.</span>
-  <a href="usage">Open Usage →</a>
+  <span>Choose notes and copy a prompt for your AI assistant.</span>
+  <a href="./usage">Inspect and share feedback →</a>
 </div>

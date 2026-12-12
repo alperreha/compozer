@@ -9,7 +9,7 @@ describe("mountCompozer", () => {
     document.head.querySelectorAll("[data-rehash-compozer-styles]").forEach((node) => node.remove());
   });
 
-  it("mounts first in body and keeps Tailwind styles inside a shadow root", () => {
+  it("mounts first in body and keeps inspector styles inside a shadow root", () => {
     const application = document.createElement("main");
     application.id = "application";
     document.body.append(application);
@@ -25,7 +25,7 @@ describe("mountCompozer", () => {
     const shadowStyle = host?.shadowRoot?.querySelector<HTMLStyleElement>(
       "style[data-rehash-compozer-styles]",
     );
-    expect(shadowStyle?.textContent).toContain(".bg-blue-600");
+    expect(shadowStyle?.textContent).toContain("#highlight");
     expect(document.head.querySelector("style[data-rehash-compozer-styles]")).toBeNull();
 
     unmount();

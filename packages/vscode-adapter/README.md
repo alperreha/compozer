@@ -33,7 +33,7 @@ When the browser's **Submit** button is selected, Vite first writes
 3. Submits one batch prompt that tells Copilot to read `.compozer/feedback.json` and the referenced
    source files.
 
-The browser's **Temizle** action resets local storage, rewrites the JSON store with an empty
+The browser's **Clear** action resets local storage, rewrites the JSON store with an empty
 `feedbacks` array, and clears the adapter queue. The same queue/file operation is available from the
 **Rehash Compozer: Clear Feedback** command.
 

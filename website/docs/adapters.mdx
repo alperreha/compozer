@@ -1,0 +1,96 @@
+---
+id: adapters
+title: Adapters and Node.js
+slug: /adapters
+description: See how the Vite plugin, Node.js, the browser and optional editor integrations work together.
+---
+
+# Adapters and Node.js
+
+Compozer runs inside your existing Vite development process. The browser handles note
+selection and copying. You can use **Copy for AI** without a database, editor extension,
+MCP server, API key or running AI client.
+
+## Supported integrations
+
+| Project | How to connect | Source mapping |
+| --- | --- | --- |
+| React + Vite | `[compozer(), react()]` | Native tags in JSX and TSX |
+| Solid + Vite | `[compozer(), solid()]` | Native tags in JSX and TSX |
+| Generic JSX + Vite | `compozer({ framework: "jsx" })` | Requires a JSX factory that preserves data attributes |
+| Other template languages | Supply a compiler adapter | No built-in Vue SFC, Svelte or static HTML transform |
+| Other bundlers or SSR | Integrate the compiler, manifest and browser runtime | No automatic setup for Next.js, webpack or custom server HTML |
+| Server-only Node.js | No browser integration | No rendered elements to select |
+
+A **compiler adapter** marks source elements. The optional **editor adapter** forwards submitted
+feedback to a local receiver. A chat application needs neither an extension nor access to
+the local server to receive text you paste.
+
+## From a source tag to a note
+
+1. **Node.js** loads the Vite plugin in the app's existing development server.
+   The plugin runs before the host JSX compiler. It filters files outside the Vite root,
+   dependency directories and excluded paths.
+2. **The compiler** parses JSX with Babel and marks native HTML and SVG tags. The project-relative
+   file, line and column determine a 12-character ID. The original component name and source
+   coordinates stay in an in-memory manifest. Vite then continues its normal transform.
+3. **The browser** loads the injected module. A single body-level host contains a Shadow Root
+   with controls and styles. Inspect resolves the closest marked element on the event path.
+4. **Save note** stores the message and the source, page and DOM snapshots in browser storage.
+   **Copy for AI** builds Markdown in the browser. Nothing is sent to an AI service.
+5. **Submit** optionally sends all pending notes to Node. The server merges records by note ID
+   in `.compozer/feedback.json` under the Vite root. It forwards them only if an editor
+   adapter is configured.
+
+For example, the browser may see this element.
+
+```html
+<button data-compozer-id="7a8b94d31e2f">Add to cart</button>
+```
+
+The matching manifest entry looks like this.
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "7a8b94d31e2f": {
+      "id": "7a8b94d31e2f",
+      "file": "src/Cart.tsx",
+      "line": 12,
+      "column": 5,
+      "component": "Cart",
+      "framework": "react"
+    }
+  }
+}
+```
+
+A list may render several buttons from one source tag. The selector, route and visible text help
+distinguish them. Moving the tag can change its ID, so verify the source before editing.
+
+## Local endpoints
+
+Paths are relative to the Vite base. With `base: "/store/"`, the injected client requests
+`/store/__compozer/manifest`. There is no second Node server to start.
+
+| Method | Path | Effect |
+| --- | --- | --- |
+| GET | `__compozer/manifest` | Returns the v1 mapping for transformed modules |
+| GET | `__compozer/feedback` | Reads the project's submitted notes |
+| POST | `__compozer/feedback` | Saves a batch and optionally forwards it |
+| DELETE | `__compozer/feedback` | Clears the file and requests an editor queue reset |
+| POST | `__compozer/open` | Checks a project file and returns a VS Code URL |
+
+Keep this development server on a trusted local interface. These endpoints expose source metadata
+and can modify the local feedback store. Standard production builds omit the plugin's injection.
+
+## Extend the compiler
+
+Register custom adapters in `compilerAdapters`. The first matching adapter handles a module.
+The built-in JSX adapter is the fallback. Implement `supports(id)` and `transform(code, context)`.
+For each native opening tag, call `context.registerSource` with one-based coordinates, the
+component and framework. Add the returned ID to the tag and preserve the source map.
+
+See the [compiler contract](https://github.com/alperreha/compozer/blob/main/packages/compozer/PROTOCOL.md)
+and [working examples](https://github.com/alperreha/compozer/tree/main/examples).

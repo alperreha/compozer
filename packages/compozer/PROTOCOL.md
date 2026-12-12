@@ -33,7 +33,7 @@ The development server exposes `GET /__compozer/manifest` as JSON:
 }
 ```
 
-`framework` is `react`, `solid`, or `jsx` in the initial compiler. Consumers must ignore unknown
+The built-in compiler records `react`, `solid`, or `jsx`. Custom adapters can supply their own framework names. Consumers must ignore unknown
 fields so the protocol can grow without breaking version 1 readers.
 
 ## Compiler API
@@ -55,3 +55,19 @@ created for that module. The Vite plugin owns the cross-module registry and HTTP
 
 This is a development protocol. A remote or publicly reachable implementation must authenticate
 manifest, editor, and feedback endpoints because source paths are sensitive metadata.
+
+## Custom adapters
+
+Pass an array of `CompilerAdapter` objects to `compozer({ compilerAdapters: [...] })`.
+Import the type and `SOURCE_ATTRIBUTES` from `@rehash/compozer/compiler`.
+The Vite plugin checks `supports(id)` against an absolute file path without a query string.
+The first matching adapter handles the module. The built-in `jsxAdapter` comes last.
+
+Inside `transform(code, context)`, parse the original template and call
+`context.registerSource({ line, column, component, framework })` for each native tag.
+Both coordinates start at one. Write the returned ID to `SOURCE_ATTRIBUTES.id` and return
+`{ code, map }`. Use `context.file` for the project-relative path. Returning `null` skips the
+module and removes its old manifest records. A failed transformation should throw.
+
+The compiler API also exports `transformWithAdapter(adapter, code, options)` for other build tools.
+The separate Vite option `adapter` configures the editor receiver.
