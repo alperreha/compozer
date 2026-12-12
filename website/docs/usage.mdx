@@ -6,7 +6,7 @@ sidebar_position: 2
 description: Inspect React or Solid elements, leave feedback, and mount from any framework.
 ---
 
-# Use Rehash Compozer
+# Use Compozer
 
 Inspect the rendered interface like browser DevTools, then attach feedback to the exact source
 location you selected.
@@ -15,7 +15,7 @@ location you selected.
 
 1. Choose **Inspect** or press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> on macOS, or
    <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> on Windows and Linux.
-2. Move the pointer across the page. Rehash Compozer highlights the element under the pointer.
+2. Move the pointer across the page. Compozer highlights the element under the pointer.
 3. Read its HTML tag, owning component, source file, and line from the tooltip.
 4. Click the element to lock the selection and open the feedback form.
 5. Choose **Open in editor** to jump to the source in VS Code, or write a note and choose
@@ -85,7 +85,7 @@ The standalone inspector uses native DOM APIs. Mount it after the document body 
 The function returns a callback that removes the inspector and its listeners.
 
 ```ts
-import { mountCompozer } from "@rehash/compozer";
+import { mountCompozer } from "@alperreha/compozer";
 
 const unmount = mountCompozer({
   manifestEndpoint: "/__compozer/manifest",
@@ -98,7 +98,7 @@ const unmount = mountCompozer({
 The same build is available as an IIFE for development-only CDN usage:
 
 ```html
-<script src="https://unpkg.com/@rehash/compozer@latest/dist/standalone.global.js"></script>
+<script src="https://unpkg.com/@alperreha/compozer@latest/dist/standalone.global.js"></script>
 <script>
   RehashCompozer.autoMountCompozer();
 </script>
@@ -114,7 +114,7 @@ to provide React/Solid JSX instrumentation and server endpoints.
 
 ## Generate with VS Code Copilot Chat
 
-Rehash Compozer can forward a submitted batch from Vite to the localhost receiver included in
+Compozer can forward a submitted batch from Vite to the localhost receiver included in
 `packages/vscode-adapter`.
 
 ```ts title="vite.config.ts"
@@ -142,7 +142,7 @@ in the VS Code window that runs the adapter.
 ```
 
 Select **Clear** in the overlay to clear browser storage, `.compozer/feedback.json`, and the VS Code
-adapter queue as one operation. VS Code also contributes a **Rehash Compozer: Clear Feedback**
+adapter queue as one operation. VS Code also contributes a **Compozer: Clear Feedback**
 command.
 
 To override Copilot with another editor extension later, configure its registered command ID:

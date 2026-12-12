@@ -1,5 +1,5 @@
 {
-  "name": "@rehash/compozer-example-solid-vite",
+  "name": "@alperreha/compozer-example-solid-vite",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "solid-js": "^1.9.9"
   },
   "devDependencies": {
-    "@rehash/compozer": "workspace:*",
+    "@alperreha/compozer": "workspace:*",
     "typescript": "^5.8.0",
     "vite": "^7.0.0",
     "vite-plugin-solid": "^2.11.8"

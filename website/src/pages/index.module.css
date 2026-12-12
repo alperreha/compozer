@@ -86,7 +86,7 @@
 .home .command {
   font: .86rem var(--ifm-font-family-monospace);
   padding: 0 .95rem;
-  min-width: 17.5rem;
+  min-width: min(18.75rem, calc(100vw - 2.2rem));
   border: 1px solid var(--border);
   color: var(--ifm-heading-color);
   gap: 1rem;
@@ -364,6 +364,7 @@
 }
 
 @media (max-width: 570px) {
+  .home .command { font-size: .8rem; padding: 0 .6rem; gap: .6rem; }
   .preview::before { inset: -3rem -5rem; }
   .home { padding-inline: 1.1rem; }
   .hero { padding-top: 2.4rem; gap: 2rem; }

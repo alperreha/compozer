@@ -1,4 +1,4 @@
-# Rehash Compozer
+# Compozer
 
 Select an element in a running app, find the file and line that rendered it, and leave a note
 for a developer or coding agent. Compozer supports React, Solid and generic JSX on Vite.
@@ -41,7 +41,7 @@ See the [example guide](./examples/README.md) and [implementation plan](./docs/i
 ## Add Compozer to an app
 
 ```sh
-npm install -D @rehash/compozer
+npm install -D @alperreha/compozer
 ```
 
 In an existing Vite project keep your current plugins, routes, aliases and app entry point.
@@ -51,7 +51,7 @@ Insert Compozer before the framework plugin so it receives the original JSX. Giv
 ```ts
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { compozer } from "@rehash/compozer/vite";
+import { compozer } from "@alperreha/compozer/vite";
 
 export default defineConfig({
   plugins: [compozer({ project: "my-app" }), react()],
@@ -78,11 +78,11 @@ The plugin defaults to Vite's development server. Keep its endpoints on a truste
 ### Manual mounting
 
 Use `compozer({ autoMount: false })` when mounting manually. The ESM and IIFE builds use the same
-native DOM implementation. The optional `@rehash/compozer/react` component wraps its lifecycle.
+native DOM implementation. The optional `@alperreha/compozer/react` component wraps its lifecycle.
 
 ```js
 if (import.meta.env.DEV) {
-  const { mountCompozer } = await import("@rehash/compozer");
+  const { mountCompozer } = await import("@alperreha/compozer");
   const unmount = mountCompozer();
   import.meta.hot?.dispose(unmount);
 }
@@ -123,5 +123,5 @@ Include a runnable example and browser coverage for every supported framework ad
 | `pnpm docs:dev` / `pnpm docs:build` | Preview or build the Docusaurus site in `website` |
 
 For releases, run `pnpm changeset`, then `pnpm version-packages` and
-`pnpm --filter @rehash/compozer pack:check`. Maintainers can publish with `pnpm release`
+`pnpm --filter @alperreha/compozer pack:check`. Maintainers can publish with `pnpm release`
 or the GitHub Release workflow. The documentation workflow deploys the site from `main`.

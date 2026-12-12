@@ -79,7 +79,7 @@ Depends on phase 1 and can run alongside phase 2.
 - [x] Extract ID generation, path normalization, location validation and manifest collection
       into the compiler core. Preserve the original JSX hash and the [v1 protocol](../packages/compozer/PROTOCOL.md).
 - [x] Expose `CompilerAdapter`, `TransformContext`, `transformWithAdapter` and `jsxAdapter`
-      through `@rehash/compozer/compiler`. Preserve `transformJsxSource` and `transformReactSource`.
+      through `@alperreha/compozer/compiler`. Preserve `transformJsxSource` and `transformReactSource`.
 - [x] Check Vite's `compilerAdapters` in order before JSX. Keep the existing editor `adapter`
       option independent. Filter paths outside the project, dependencies, virtual modules and
       excluded files. Test external registration and replacement or removal of manifest entries.
@@ -156,4 +156,4 @@ MCP depends on phase 5. Further framework support depends on phases 3 and 4.
 - [ ] Run `pnpm build`, `pnpm typecheck`, `pnpm test` and `pnpm test:browser` on the release candidate.
 - [ ] Verify manual and automatic mounting, clean production builds and trusted development endpoints.
 - [ ] Update the workspace and package guides, protocol, example matrix, SSR limits, stable keys,
-      website and changeset. Run `pnpm docs:build` and `pnpm --filter @rehash/compozer pack:check`.
+      website and changeset. Run `pnpm docs:build` and `pnpm --filter @alperreha/compozer pack:check`.

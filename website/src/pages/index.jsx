@@ -135,7 +135,7 @@ const docs = [
 ];
 
 export default function Home() {
-  const command = "npm i -D @rehash/compozer";
+  const command = "npm i -D @alperreha/compozer";
   return (
     <Layout title="Visual feedback for Vite" description="Select an element in your React, Solid or JSX app and copy source-linked notes into your AI chat.">
       <main className={styles.home}>

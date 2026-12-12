@@ -65,6 +65,7 @@ it("serves the client and manifest below an existing Vite base", async () => {
   plugin.configResolved({ root: "/app", base: "/shop/", command: "serve", plugins: [] });
   expect(plugin.transformIndexHtml()[0].attrs.src).toMatch(/^\/shop\/@id\//);
   const code = plugin.load(plugin.resolveId("virtual:rehash-compozer/client"));
+  expect(code).toContain("@alperreha/compozer/standalone");
   for (const route of ["manifest", "feedback", "open"])
     expect(code).toContain("/shop/__compozer/" + route);
   let handle: any;

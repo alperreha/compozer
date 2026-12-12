@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Rehash Compozer VS Code Adapter",
+      "name": "Run Compozer VS Code Adapter",
       "type": "extensionHost",
       "request": "launch",
       "args": [

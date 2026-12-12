@@ -3,7 +3,7 @@ id: installation
 title: Installation
 slug: /
 sidebar_position: 1
-description: Install Rehash Compozer in a React or Solid application powered by Vite.
+description: Install Compozer in a React or Solid application powered by Vite.
 ---
 
 import Link from '@docusaurus/Link';
@@ -36,21 +36,21 @@ Run one command in the app directory using the existing package manager.
   <TabItem value="npm" label="npm">
 
 ```bash
-npm install -D @rehash/compozer
+npm install -D @alperreha/compozer
 ```
 
   </TabItem>
   <TabItem value="pnpm" label="pnpm">
 
 ```bash
-pnpm add -D @rehash/compozer
+pnpm add -D @alperreha/compozer
 ```
 
   </TabItem>
   <TabItem value="yarn" label="Yarn">
 
 ```bash
-yarn add -D @rehash/compozer
+yarn add -D @alperreha/compozer
 ```
 
   </TabItem>
@@ -66,7 +66,7 @@ The React entry point and components stay unchanged.
 ```ts title="vite.config.ts"
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { compozer } from "@rehash/compozer/vite";
+import { compozer } from "@alperreha/compozer/vite";
 
 export default defineConfig({
   plugins: [compozer(), react()],
@@ -80,7 +80,7 @@ The same compiler pre-transform runs before Solid's JSX compiler. Framework dete
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
 import solid from "vite-plugin-solid";
-import { compozer } from "@rehash/compozer/vite";
+import { compozer } from "@alperreha/compozer/vite";
 
 export default defineConfig({
   plugins: [compozer(), solid()],
@@ -91,7 +91,7 @@ Use `framework: "react"` or `framework: "solid"` only when a custom JSX plugin p
 detection.
 
 :::info Development only
-Rehash Compozer is enabled only for the Vite development server by default. Production builds remain
+Compozer is enabled only for the Vite development server by default. Production builds remain
 unchanged unless you explicitly enable it.
 :::
 

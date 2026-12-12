@@ -1,5 +1,5 @@
 {
-  "name": "@rehash/compozer",
+  "name": "@alperreha/compozer",
   "version": "0.1.0",
   "description": "Framework-agnostic source-aware visual feedback for Vite applications",
   "type": "module",

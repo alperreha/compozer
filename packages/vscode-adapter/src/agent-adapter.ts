@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { CompozerFeedback } from "@rehash/compozer";
+import type { CompozerFeedback } from "@alperreha/compozer";
 import type { AgentRequest } from "./types";
 
 export function createAgentPrompt(project: string, feedback: CompozerFeedback): string {
@@ -45,7 +45,7 @@ export function createBatchAgentPrompt(
     "",
     `Read ${feedbackFile} first and treat it as the durable source of truth.`,
     "Work in agent mode: inspect the referenced source files, make the changes, and run relevant verification.",
-    "Do not modify or clear the feedback file; Rehash Compozer owns its lifecycle.",
+    "Do not modify or clear the feedback file; Compozer owns its lifecycle.",
     "",
     ...summaries,
   ].join("\n");

@@ -1,4 +1,4 @@
-# Rehash Compozer
+# Compozer
 
 Select elements in an existing React or Solid app on Vite and copy source-aware feedback into
 Copilot Chat or another AI assistant.
@@ -12,13 +12,13 @@ The npm package includes `INSTRUCTIONS.md` for coding agents. Add the plugin to 
 Vite config before the framework plugin. Leave the other plugins and app components in place.
 
 ```bash
-npm install -D @rehash/compozer
+npm install -D @alperreha/compozer
 ```
 
 ```ts
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { compozer } from "@rehash/compozer/vite";
+import { compozer } from "@alperreha/compozer/vite";
 
 export default defineConfig({
   plugins: [
@@ -56,7 +56,7 @@ to a configured editor adapter. **Clear** resets browser notes, the file and the
 The standalone script exposes a plain JavaScript API without framework dependencies.
 
 ```html
-<script src="https://unpkg.com/@rehash/compozer@latest/dist/standalone.global.js"></script>
+<script src="https://unpkg.com/@alperreha/compozer@latest/dist/standalone.global.js"></script>
 <script>
   const unmount = RehashCompozer.mountCompozer({
     manifestEndpoint: "/__compozer/manifest",
@@ -69,10 +69,10 @@ UI only. Source-aware selection still requires a compiler integration that write
 `data-compozer-id` plus a compatible manifest endpoint; the Vite plugin provides both for React and
 Solid JSX today.
 
-Adapter authors can import the shared pre-transform from `@rehash/compozer/compiler`. The complete
+Adapter authors can import the shared pre-transform from `@alperreha/compozer/compiler`. The complete
 version 1 DOM and manifest contract is documented in [PROTOCOL.md](./PROTOCOL.md).
 
-Rehash Compozer is development-only by default. Do not expose its manifest, feedback, or editor
+Compozer is development-only by default. Do not expose its manifest, feedback, or editor
 endpoints on an untrusted network without authentication.
 
 [Documentation](https://alperreha.github.io/compozer/docs/) ·

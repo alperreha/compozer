@@ -1,4 +1,4 @@
-import type { CompozerFeedback, FeedbackBatch } from "@rehash/compozer";
+import type { CompozerFeedback, FeedbackBatch } from "@alperreha/compozer";
 
 export interface AdapterEnvelope extends FeedbackBatch {
   version?: number;

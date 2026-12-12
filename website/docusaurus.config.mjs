@@ -7,7 +7,7 @@ const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "Rehash Compozer",
+  title: "Compozer",
   favicon: "img/mark.svg",
   customFields: {
     agentInstructions: readFileSync(new URL("../packages/compozer/INSTRUCTIONS.md", import.meta.url), "utf8"),
@@ -58,7 +58,7 @@ const config = {
     metadata: [
       {
         name: "description",
-        content: "Install Rehash Compozer and collect source-aware visual feedback in React, Solid, and Vite.",
+        content: "Install Compozer and collect source-aware visual feedback in React, Solid, and Vite.",
       },
     ],
     navbar: {
@@ -105,7 +105,7 @@ const config = {
         },
       ],
       logo: { alt: "Compozer home", src: "img/mark.svg", width: 32, height: 32 },
-      copyright: `Rehash Compozer © ${new Date().getFullYear()}`,
+      copyright: `Compozer © ${new Date().getFullYear()}`,
     },
     colorMode: {
       defaultMode: "light",

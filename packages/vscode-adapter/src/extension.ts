@@ -17,7 +17,7 @@ import { VscodeCopilotAdapter } from "./vscode-copilot-adapter";
 const TOKEN_SECRET = "compozer.adapter.token";
 
 export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
-  const output = vscode.window.createOutputChannel("Rehash Compozer");
+  const output = vscode.window.createOutputChannel("Compozer");
   const queue: AgentRequest[] = [];
   const emitter = new vscode.EventEmitter<AgentRequest>();
   const copilotAdapter = new VscodeCopilotAdapter();
@@ -61,7 +61,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
   const showQueue = async () => {
     const content = queue.length
       ? queue.map((request, index) => `# Feedback ${index + 1}\n\n${request.prompt}`).join("\n\n---\n\n")
-      : "# Rehash Compozer feedback queue\n\nNo feedback has been received in this VS Code session.";
+      : "# Compozer feedback queue\n\nNo feedback has been received in this VS Code session.";
     const document = await vscode.workspace.openTextDocument({ language: "markdown", content });
     await vscode.window.showTextDocument(document, { preview: true });
   };
@@ -106,7 +106,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
         generationError = error instanceof Error ? error.message : String(error);
         output.appendLine(`Copilot generation failed: ${generationError}`);
         void vscode.window.showErrorMessage(
-          `Rehash Compozer could not open Copilot Chat: ${generationError}`,
+          `Compozer could not open Copilot Chat: ${generationError}`,
         );
       }
     }
@@ -114,15 +114,15 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
     if (generated) {
       vscode.window.setStatusBarMessage(
         provider === "vscode-copilot"
-          ? `$(sparkle) Rehash Compozer sent ${envelope.feedbacks.length} item(s) to Copilot Chat`
-          : `$(sparkle) Rehash Compozer sent ${envelope.feedbacks.length} item(s) to ${provider}`,
+          ? `$(sparkle) Compozer sent ${envelope.feedbacks.length} item(s) to Copilot Chat`
+          : `$(sparkle) Compozer sent ${envelope.feedbacks.length} item(s) to ${provider}`,
         5_000,
       );
     } else {
       output.show(true);
       void vscode.window
         .showInformationMessage(
-          `Rehash Compozer received ${envelope.feedbacks.length} feedback item(s).`,
+          `Compozer received ${envelope.feedbacks.length} feedback item(s).`,
           "Open Queue",
           "Open Source",
         )
@@ -160,7 +160,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
     await nextServer.start();
     server = nextServer;
     output.appendLine(`Listening on http://127.0.0.1:${port}/compozer/feedback`);
-    vscode.window.setStatusBarMessage(`$(radio-tower) Rehash Compozer :${port}`, 4_000);
+    vscode.window.setStatusBarMessage(`$(radio-tower) Compozer :${port}`, 4_000);
   };
 
   const stop = async () => {
@@ -177,7 +177,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
     vscode.commands.registerCommand("compozer.showFeedbackQueue", showQueue),
     vscode.commands.registerCommand("compozer.clearFeedback", async () => {
       const confirmation = await vscode.window.showWarningMessage(
-        "Clear the Rehash Compozer queue and feedback file?",
+        "Clear the Compozer queue and feedback file?",
         { modal: true },
         "Clear Feedback",
       );
@@ -186,18 +186,18 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
       const fileCleared = await clearWorkspaceFeedbackFile(latestFeedbackFile, latestProject);
       vscode.window.showInformationMessage(
         fileCleared
-          ? "Rehash Compozer feedback was cleared."
+          ? "Compozer feedback was cleared."
           : "The adapter queue was cleared; no workspace feedback file was found.",
       );
     }),
     vscode.commands.registerCommand("compozer.openLatestSource", async () => {
       const latest = queue.at(-1);
-      if (!latest) return vscode.window.showInformationMessage("Rehash Compozer feedback queue is empty.");
+      if (!latest) return vscode.window.showInformationMessage("Compozer feedback queue is empty.");
       await openSource(latest.feedback);
     }),
     vscode.commands.registerCommand("compozer.setAdapterToken", async () => {
       const token = await vscode.window.showInputBox({
-        title: "Rehash Compozer adapter token",
+        title: "Compozer adapter token",
         prompt: "The same token must be configured in the Vite plugin.",
         password: true,
         ignoreFocusOut: true,
@@ -205,7 +205,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
       if (token === undefined) return;
       if (token) await context.secrets.store(TOKEN_SECRET, token);
       else await context.secrets.delete(TOKEN_SECRET);
-      vscode.window.showInformationMessage(token ? "Rehash Compozer adapter token saved." : "Rehash Compozer adapter token removed.");
+      vscode.window.showInformationMessage(token ? "Compozer adapter token saved." : "Compozer adapter token removed.");
     }),
     { dispose: () => void stop() },
   );
@@ -213,7 +213,7 @@ export function activate(context: vscode.ExtensionContext): CompozerAdapterApi {
   if (vscode.workspace.getConfiguration("compozer.adapter").get<boolean>("autoStart", true)) {
     void start().catch((error) => {
       output.appendLine(`Could not start adapter: ${error instanceof Error ? error.message : String(error)}`);
-      vscode.window.showErrorMessage("Rehash Compozer adapter could not start. See its output channel.");
+      vscode.window.showErrorMessage("Compozer adapter could not start. See its output channel.");
     });
   }
 

@@ -60,7 +60,7 @@ function App() {
 document.getElementById("root").append(App());
 
 if (import.meta.env.DEV) {
-  const { mountCompozer } = await import("@rehash/compozer/standalone");
+  const { mountCompozer } = await import("@alperreha/compozer/standalone");
   const unmount = mountCompozer({ project: "jsx-vite-example" });
   import.meta.hot?.dispose(unmount);
 }

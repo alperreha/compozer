@@ -1,6 +1,6 @@
-# Add Rehash Compozer to an existing project
+# Add Compozer to an existing project
 
-Integrate `@rehash/compozer` into the target frontend. The user should be able to inspect an
+Integrate `@alperreha/compozer` into the target frontend. The user should be able to inspect an
 element, save notes and copy them into an AI conversation. Keep the existing stack and build.
 
 ## 1. Identify the app
@@ -20,9 +20,9 @@ element, save notes and copy them into an AI conversation. Keep the existing sta
 Install the package as a dev dependency using the app's existing package manager. Choose one.
 
 ```sh
-npm install -D @rehash/compozer
-pnpm add -D @rehash/compozer
-yarn add -D @rehash/compozer
+npm install -D @alperreha/compozer
+pnpm add -D @alperreha/compozer
+yarn add -D @alperreha/compozer
 ```
 
 If the user supplied a local npm tarball, use its path instead of the registry name.
@@ -31,7 +31,7 @@ Preserve the lockfile format and existing plugin options. Skip installation if a
 In the existing ESM Vite configuration import the named plugin once.
 
 ```ts
-import { compozer } from "@rehash/compozer/vite";
+import { compozer } from "@alperreha/compozer/vite";
 ```
 
 Insert `compozer()` immediately before the framework transform in the existing plugins array.

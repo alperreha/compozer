@@ -28,7 +28,7 @@ export interface CompozerAdapterOptions {
 }
 
 export interface CompozerViteOptions {
-  /** Enables Rehash Compozer. Defaults to Vite serve mode only. */
+  /** Enables Compozer. Defaults to Vite serve mode only. */
   enabled?: boolean;
   /** Automatically mounts the overlay from index.html. */
   autoMount?: boolean;
@@ -257,7 +257,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
     load(id) {
       if (enabled && id === RESOLVED_VIRTUAL_CLIENT) {
         return [
-          `import { mountCompozer } from "@rehash/compozer/standalone";`,
+          `import { mountCompozer } from "@alperreha/compozer/standalone";`,
           `const unmount = mountCompozer(${JSON.stringify({
             project,
             shortcut: options.shortcut,

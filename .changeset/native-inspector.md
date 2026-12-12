@@ -1,5 +1,5 @@
 ---
-"@rehash/compozer": minor
+"@alperreha/compozer": minor
 ---
 
 Use an English, framework-independent DOM inspector for standalone and React integrations.

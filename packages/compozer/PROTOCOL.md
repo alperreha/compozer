@@ -41,7 +41,7 @@ fields so the protocol can grow without breaking version 1 readers.
 React and Solid JSX adapters share the pre-transform:
 
 ```ts
-import { transformJsxSource } from "@rehash/compozer/compiler";
+import { transformJsxSource } from "@alperreha/compozer/compiler";
 
 const result = await transformJsxSource(code, {
   id: absoluteFilePath,
@@ -59,7 +59,7 @@ manifest, editor, and feedback endpoints because source paths are sensitive meta
 ## Custom adapters
 
 Pass an array of `CompilerAdapter` objects to `compozer({ compilerAdapters: [...] })`.
-Import the type and `SOURCE_ATTRIBUTES` from `@rehash/compozer/compiler`.
+Import the type and `SOURCE_ATTRIBUTES` from `@alperreha/compozer/compiler`.
 The Vite plugin checks `supports(id)` against an absolute file path without a query string.
 The first matching adapter handles the module. The built-in `jsxAdapter` comes last.
 

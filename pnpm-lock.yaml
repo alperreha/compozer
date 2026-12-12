@@ -20,7 +20,7 @@ importers:
 
   examples/jsx-vite:
     devDependencies:
-      '@rehash/compozer':
+      '@alperreha/compozer':
         specifier: workspace:*
         version: link:../../packages/compozer
       vite:
@@ -29,7 +29,7 @@ importers:
 
   examples/react-vite:
     dependencies:
-      '@rehash/compozer':
+      '@alperreha/compozer':
         specifier: workspace:*
         version: link:../../packages/compozer
       '@vitejs/plugin-react':
@@ -61,7 +61,7 @@ importers:
         specifier: ^1.9.9
         version: 1.9.14
     devDependencies:
-      '@rehash/compozer':
+      '@alperreha/compozer':
         specifier: workspace:*
         version: link:../../packages/compozer
       typescript:
@@ -113,7 +113,7 @@ importers:
 
   packages/vscode-adapter:
     dependencies:
-      '@rehash/compozer':
+      '@alperreha/compozer':
         specifier: workspace:*
         version: link:../compozer
     devDependencies:

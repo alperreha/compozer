@@ -4,7 +4,7 @@
     {
       "label": "build-vscode-adapter",
       "type": "shell",
-      "command": "pnpm --filter @rehash/compozer-vscode-adapter build",
+      "command": "pnpm --filter @alperreha/compozer-vscode-adapter build",
       "problemMatcher": "$tsc",
       "group": "build"
     }

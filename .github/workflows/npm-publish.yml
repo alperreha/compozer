@@ -33,6 +33,6 @@ jobs:
         run: pnpm build && pnpm typecheck && pnpm test
 
       - name: Publish with provenance
-        run: pnpm --filter @rehash/compozer publish --access public --provenance --no-git-checks
+        run: pnpm --filter @alperreha/compozer publish --access public --provenance --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

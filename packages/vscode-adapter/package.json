@@ -1,7 +1,7 @@
 {
-  "name": "@rehash/compozer-vscode-adapter",
-  "displayName": "Rehash Compozer VS Code Adapter",
-  "description": "Receives Rehash Compozer feedback and starts a VS Code Copilot Chat agent conversation.",
+  "name": "@alperreha/compozer-vscode-adapter",
+  "displayName": "Compozer VS Code Adapter",
+  "description": "Receives Compozer feedback and starts a VS Code Copilot Chat agent conversation.",
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
@@ -23,31 +23,31 @@
     "commands": [
       {
         "command": "compozer.startAdapter",
-        "title": "Rehash Compozer: Start Local Adapter"
+        "title": "Compozer: Start Local Adapter"
       },
       {
         "command": "compozer.stopAdapter",
-        "title": "Rehash Compozer: Stop Local Adapter"
+        "title": "Compozer: Stop Local Adapter"
       },
       {
         "command": "compozer.showFeedbackQueue",
-        "title": "Rehash Compozer: Show Agent Feedback Queue"
+        "title": "Compozer: Show Agent Feedback Queue"
       },
       {
         "command": "compozer.clearFeedback",
-        "title": "Rehash Compozer: Clear Feedback"
+        "title": "Compozer: Clear Feedback"
       },
       {
         "command": "compozer.setAdapterToken",
-        "title": "Rehash Compozer: Set Adapter Token"
+        "title": "Compozer: Set Adapter Token"
       },
       {
         "command": "compozer.openLatestSource",
-        "title": "Rehash Compozer: Open Latest Feedback Source"
+        "title": "Compozer: Open Latest Feedback Source"
       }
     ],
     "configuration": {
-      "title": "Rehash Compozer",
+      "title": "Compozer",
       "properties": {
         "compozer.adapter.autoStart": {
           "type": "boolean",
@@ -59,7 +59,7 @@
           "default": 47321,
           "minimum": 1024,
           "maximum": 65535,
-          "description": "Localhost port used by the Rehash Compozer adapter."
+          "description": "Localhost port used by the Compozer adapter."
         },
         "compozer.adapter.agentCommand": {
           "type": "string",
@@ -69,7 +69,7 @@
         "compozer.adapter.copilot.autoSubmit": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically submit generated Rehash Compozer prompts to Copilot Chat. Disable to only prefill the input."
+          "description": "Automatically submit generated Compozer prompts to Copilot Chat. Disable to only prefill the input."
         },
         "compozer.adapter.copilot.newConversation": {
           "type": "boolean",
@@ -91,7 +91,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rehash/compozer": "workspace:*"
+    "@alperreha/compozer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

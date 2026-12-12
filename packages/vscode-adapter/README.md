@@ -1,13 +1,13 @@
-# Rehash Compozer VS Code Adapter
+# Compozer VS Code Adapter
 
-This desktop extension listens only on `127.0.0.1`, receives feedback from the Rehash Compozer Vite
+This desktop extension listens only on `127.0.0.1`, receives feedback from the Compozer Vite
 plugin, and starts a new VS Code Copilot Chat agent conversation for each submitted batch.
 
 ## Run in an Extension Development Host
 
 1. Run `pnpm install` and `pnpm build` at the repository root.
 2. Open this repository in VS Code.
-3. Press `F5` and choose **Run Rehash Compozer VS Code Adapter**.
+3. Press `F5` and choose **Run Compozer VS Code Adapter**.
 4. Make sure **GitHub Copilot Chat** is installed and signed in in the Extension Development Host.
 5. The example React project opens automatically; start its Vite server in a terminal.
 
@@ -35,9 +35,9 @@ When the browser's **Submit** button is selected, Vite first writes
 
 The browser's **Clear** action resets local storage, rewrites the JSON store with an empty
 `feedbacks` array, and clears the adapter queue. The same queue/file operation is available from the
-**Rehash Compozer: Clear Feedback** command.
+**Compozer: Clear Feedback** command.
 
-Run **Rehash Compozer: Set Adapter Token** in VS Code and export the same token before starting Vite. The
+Run **Compozer: Set Adapter Token** in VS Code and export the same token before starting Vite. The
 token is held in VS Code `SecretStorage`, not settings JSON.
 
 Copilot is the default editor adapter. These settings control its behavior:
