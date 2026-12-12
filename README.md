@@ -1,12 +1,13 @@
 # Compozer
 
+[Website](https://compozer.yazgan.xyz/) ·
+[Documentation](https://compozer.yazgan.xyz/docs/) ·
+[Agent installation instructions](./packages/compozer/INSTRUCTIONS.md) ·
+[Adapters and Node.js](https://compozer.yazgan.xyz/docs/adapters/)
+
 Select an element in a running app, find the file and line that rendered it, and leave a note
 for a developer or coding agent. Compozer supports React, Solid and generic JSX on Vite.
 The inspector uses native browser APIs and renders its controls inside a Shadow Root.
-
-[Documentation](https://alperreha.github.io/compozer/docs/) ·
-[Agent installation instructions](./packages/compozer/INSTRUCTIONS.md) ·
-[Adapters and Node.js](./website/docs/adapters.mdx)
 
 ## Try it locally
 
@@ -21,7 +22,7 @@ pnpm dev:examples
 Open [React](http://localhost:5173), [Solid](http://localhost:5174) or
 [JSX with native DOM](http://localhost:5175). To run just one, use `pnpm dev:react`,
 `pnpm dev:solid` or `pnpm dev:jsx`. The default `pnpm dev` starts React.
-Each of these commands also starts [local documentation](http://localhost:3000/compozer/).
+Each of these commands also starts [local documentation](http://localhost:3000/docs/).
 
 1. Click **Inspect** in the bottom right. The default shortcut is **Cmd/Ctrl + Shift + C**.
    Some browsers reserve it for DevTools.

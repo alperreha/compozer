@@ -7,8 +7,8 @@ export function App() {
         className="docs-link"
         href={
           import.meta.env.DEV
-            ? "http://localhost:3000/compozer/docs/"
-            : "https://alperreha.github.io/compozer/docs/"
+            ? "http://localhost:3000/docs/"
+            : "https://compozer.yazgan.xyz/docs/"
         }
         target="_blank"
         rel="noreferrer"

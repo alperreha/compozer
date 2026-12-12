@@ -1,10 +1,11 @@
 # Compozer
 
+[Website](https://compozer.yazgan.xyz/) ·
+[Documentation](https://compozer.yazgan.xyz/docs/) ·
+[Agent instructions](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md)
+
 Select elements in an existing React or Solid app on Vite and copy source-aware feedback into
 Copilot Chat or another AI assistant.
-
-[Installation guide](https://alperreha.github.io/compozer/docs/) ·
-[Agent instructions](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md)
 
 ## Install in an existing app
 
@@ -75,5 +76,5 @@ version 1 DOM and manifest contract is documented in [PROTOCOL.md](./PROTOCOL.md
 Compozer is development-only by default. Do not expose its manifest, feedback, or editor
 endpoints on an untrusted network without authentication.
 
-[Documentation](https://alperreha.github.io/compozer/docs/) ·
+[Documentation](https://compozer.yazgan.xyz/docs/) ·
 [GitHub](https://github.com/alperreha/compozer)

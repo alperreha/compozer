@@ -8,7 +8,7 @@ pnpm build
 pnpm dev:examples
 ```
 
-Open **Documentation ↗** on any demo page to see the [local guide](http://localhost:3000/compozer/docs/).
+Open **Documentation ↗** on any demo page to see the [local guide](http://localhost:3000/docs/).
 
 To launch a single app, replace the last command with one from the table. Each app uses a
 dedicated port and browser storage. Stop any process already using that port before starting it.

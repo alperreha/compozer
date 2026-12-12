@@ -3,7 +3,6 @@ import { themes as prismThemes } from "prism-react-renderer";
 
 const repository = process.env.GITHUB_REPOSITORY || "alperreha/compozer";
 const [repositoryOwner = "alperreha", repositoryName = "compozer"] = repository.split("/");
-const userOrOrganizationPage = repositoryName.endsWith(".github.io");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -13,8 +12,8 @@ const config = {
     agentInstructions: readFileSync(new URL("../packages/compozer/INSTRUCTIONS.md", import.meta.url), "utf8"),
   },
   tagline: "Source-aware visual feedback for React, Solid, and Vite",
-  url: `https://${repositoryOwner}.github.io`,
-  baseUrl: userOrOrganizationPage ? "/" : `/${repositoryName}/`,
+  url: "https://compozer.yazgan.xyz",
+  baseUrl: "/",
   organizationName: repositoryOwner,
   projectName: repositoryName,
   deploymentBranch: "gh-pages",
