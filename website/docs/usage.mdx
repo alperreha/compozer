@@ -42,8 +42,9 @@ from one JSX expression can still share a call site.
 
 ### Provide owner metadata
 
-This option requires a build with `resolveSourceChain` support. It is unavailable in 0.1.0.
-In a browser integration, register locations by **Element** or use framework development
+Compozer 0.2.0 introduced `resolveSourceChain`. If you use 0.1.x, upgrade the existing
+dependency to `@alperreha/compozer@^0.2.0` and restart the dev server. The v1 manifest stays
+the same. To enable the picker, register locations by **Element** or use framework development
 metadata. Supply the component that contains each JSX call, nearest first. Include only
 project-relative paths with one-based lines and columns.
 

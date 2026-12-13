@@ -9,6 +9,10 @@ Select an element in a running app, find the file and line that rendered it, and
 for a developer or coding agent. Compozer supports React, Solid and generic JSX on Vite.
 The inspector uses native browser APIs and renders its controls inside a Shadow Root.
 
+[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](./website/static/demo/compozer.gif)](https://compozer.yazgan.xyz/demo/compozer.mp4)
+
+[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4)
+
 ## Try it locally
 
 Use Node.js 22 and pnpm. Run these commands from the repository root.
@@ -27,8 +31,8 @@ Each of these commands also starts [local documentation](http://localhost:3000/d
 1. Click **Inspect** in the bottom right. The default shortcut is **Cmd/Ctrl + Shift + C**.
    Some browsers reserve it for DevTools.
 2. Hover over a component and click an element to lock the selection.
-3. Choose **Note source** when available, then **Open in editor** to navigate to that source in VS Code, or enter feedback and click
-   **Save note**. Notes stay in browser storage.
+3. Choose **Note source** when available. Use **Open in editor** to jump to that source in
+   VS Code, or write a comment and click **Save note**. Notes stay in browser storage.
 4. Click **Copy for AI** and paste the Markdown into Copilot Chat or another agent. Open
    **Notes** to select a subset and preview the text. Copying never submits notes.
 
@@ -40,12 +44,16 @@ See the [example guide](./examples/README.md) and [implementation plan](./docs/i
 ## Target one use of a shared component
 
 Inspect **Direct** and **Via Section** in the React example. They share a native definition.
-Choose a caller in **Note source** to target a particular usage. Changing the selection keeps
-the draft and highlight. **Copy for AI** includes the selected component and exact coordinates
-along with the original route and element.
+On **Via Section**, start a note and switch **Note source** from `TBPFlex` to `Section` or
+`CallSites`. Your draft and highlight stay in place. **Copy for AI** includes the selected
+component, file, line and column, keeps the original route and element for context, and asks
+the agent to leave other uses unchanged when you choose a call site.
 
-The optional [resolveSourceChain callback](./packages/compozer/PROTOCOL.md#per-instance-call-sites)
-uses your integration's owner metadata. See the [React 18 + Rspack recipe](./examples/react18-rspack/).
+**Upgrading from 0.1.0?** Run `npm install -D @alperreha/compozer@^0.2.0` and restart the
+dev server. Your compiler and v1 manifest can stay as they are. To enable the picker, pass
+[`resolveSourceChain`](./packages/compozer/PROTOCOL.md#per-instance-call-sites) to the browser
+mount. Without valid callers, the inspector uses the native definition.
+See the [React 18 + Rspack recipe](./examples/react18-rspack/) for an existing integration.
 
 ## Add Compozer to an app
 

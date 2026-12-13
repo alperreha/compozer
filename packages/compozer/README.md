@@ -7,6 +7,10 @@
 Select elements in an existing React or Solid app on Vite and copy source-aware feedback into
 Copilot Chat or another AI assistant.
 
+[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](https://compozer.yazgan.xyz/demo/compozer.gif)](https://compozer.yazgan.xyz/demo/compozer.mp4)
+
+[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4)
+
 ## Install in an existing app
 
 The npm package includes `INSTRUCTIONS.md` for coding agents. Add the plugin to your existing
@@ -49,10 +53,15 @@ DOM APIs and scoped CSS. Only the optional React component wrapper imports React
 Copying requires no external service and leaves pending notes in `localStorage`. If the browser
 denies clipboard access, copy the selected preview manually.
 
-The toolbar hides **Submit** in this release. **Clear** resets browser notes, the feedback
-file and the adapter queue.
+Version 0.2.0 hides **Submit** in the toolbar. The feedback API remains available.
+**Clear** resets browser notes, the feedback file and the configured adapter queue.
 
 ## Target a shared component or one of its callers
+
+**Upgrading from 0.1.0?** Run `npm install -D @alperreha/compozer@^0.2.0` and restart the
+dev server. Keep your compiler and v1 manifest. **Note source** requires owner metadata
+from your app. If the lookup fails or returns no callers, you can still save a note on
+the native definition.
 
 Pass `resolveSourceChain(element, definition)` to the standalone mount, `autoMountCompozer`
 or the React wrapper. Return the instance's call sites nearest first, synchronously or as
@@ -72,8 +81,9 @@ const dispose = mountCompozer({
 
 Omit `defaultSource` to start at the native definition. The picker appears only with valid
 callers. Switching sources keeps the same highlight and draft. The selected target follows
-the note through editor navigation, preview and copying.
-See the [protocol](./PROTOCOL.md#per-instance-call-sites) and
+the note through editor navigation, preview and copying. For a call site, **Copy for AI**
+asks the agent to change only that usage and keep other instances unchanged.
+See the [protocol](https://github.com/alperreha/compozer/blob/main/packages/compozer/PROTOCOL.md#per-instance-call-sites) and
 [React 18 + Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
 
 ## Manual or CDN mount
@@ -95,7 +105,7 @@ UI only. Source-aware selection still requires a compiler integration that write
 Solid JSX today.
 
 Adapter authors can import the shared pre-transform from `@alperreha/compozer/compiler`. The complete
-version 1 DOM and manifest contract is documented in [PROTOCOL.md](./PROTOCOL.md).
+version 1 DOM and manifest contract is documented in [PROTOCOL.md](https://github.com/alperreha/compozer/blob/main/packages/compozer/PROTOCOL.md).
 
 Compozer is development-only by default. Do not expose its manifest, feedback, or editor
 endpoints on an untrusted network without authentication.

@@ -12,12 +12,18 @@ element, save notes and copy them into an AI conversation. Keep the existing sta
 - The built-in path handles Vite client apps with React, Solid or generic JSX in .jsx or .tsx
   files under the Vite root. It needs Vite to process index.html for automatic mounting.
 - If the app already uses the compiler and standalone exports (for example, Nx with Rspack),
-  preserve the transform, v1 manifest, endpoints and cleanup. Skip the Vite setup below.
+  preserve the transform, v1 manifest, endpoints and cleanup. Check the package version in
+  step 2, then skip the Vite configuration and continue to step 3.
 - For other bundlers without an integration, server-only Node, Vue/Svelte templates or an SSR framework with custom
   HTML handling, explain the gap. Do not change frameworks or claim source mapping from
   a script tag alone. A custom integration needs source IDs and a matching manifest.
 
 ## 2. Make the smallest change
+
+If Compozer is already installed, check the resolved version. For a 0.1.x project that needs
+call-site selection, upgrade the existing dependency to `@alperreha/compozer@^0.2.0` using
+the same package manager and workspace. Keep the compiler, v1 manifest and stored notes.
+Skip installation if the installed version already supports the requested workflow.
 
 For a new Vite integration, install the package as a dev dependency using the app's existing package manager. Choose one.
 
@@ -28,7 +34,7 @@ yarn add -D @alperreha/compozer
 ```
 
 If the user supplied a local npm tarball, use its path instead of the registry name.
-Preserve the lockfile format and existing plugin options. Skip installation if already present.
+Preserve the lockfile format and existing plugin options.
 
 In the existing ESM Vite configuration import the named plugin once.
 
@@ -60,8 +66,7 @@ needed for optional JSON submissions. Keep the dev server local.
 
 ## 3. Support shared components when owner metadata is available
 
-Check whether the installed version exposes `resolveSourceChain` in `CompozerOverlayOptions`.
-Version 0.1.0 lacks this option. If necessary, use a release or local tarball that includes it.
+Since 0.2.0, `CompozerOverlayOptions` accepts `resolveSourceChain`. The picker is opt-in.
 Keep definition-only inspection when the app cannot provide reliable ownership data.
 
 For an existing standalone mount, merge the options below into that mount. In Vite, use
@@ -95,10 +100,13 @@ const dispose = mountCompozer({
 3. With a resolver, inspect two uses of a shared component, one through a wrapper. Type a draft,
    switch **Note source** and check that the highlight and draft stay in place. Save separate
    notes. Confirm the chosen file, line, column and component for each note, with the original
-   element and route. Confirm that missing owner data still allows saving the definition.
+   element and route. Check that the prompt limits edits to the selected call site and that
+   the earlier note keeps its own target. Confirm that an empty or failed lookup still
+   allows saving a note on the definition.
 4. In a clean browser context, save a test note. Open Notes and check the prompt preview.
    Verify Copy for AI in an isolated clipboard when available. Check that copying leaves
-   the note pending and does not post feedback. Keep Submit hidden. Never send or clear user notes.
+   the note pending and does not post feedback. In 0.2.0, **Submit** is hidden and the feedback
+   API remains available. Never send or clear user notes.
 5. Run the app's own build and relevant checks. Confirm the production HTML and client
    scripts contain no injected inspector, `data-compozer-id` or Compozer development URLs.
 6. Report the app, changed files, commands, local URL, available sources and any checks you could not run.
