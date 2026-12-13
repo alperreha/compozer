@@ -29,6 +29,8 @@ export interface CompozerFeedback {
   id: string;
   message: string;
   source: SourceLocation;
+  /** Present when the user had a choice of edit targets. */
+  sourceKind?: "definition" | "call-site";
   element: ElementSnapshot;
   page: {
     url: string;
@@ -59,4 +61,11 @@ export interface CompozerOverlayOptions {
   /** Use "mod" to accept either Command or Ctrl. */
   shortcut?: string;
   initiallyActive?: boolean;
+  /** Resolve this rendered instance's call sites, nearest owner first, on selection. */
+  resolveSourceChain?: (
+    element: Element,
+    source: SourceLocation,
+  ) => SourceLocation[] | Promise<SourceLocation[]>;
+  /** The definition stays first in the picker. Defaults to "definition". */
+  defaultSource?: "definition" | "nearest-caller";
 }

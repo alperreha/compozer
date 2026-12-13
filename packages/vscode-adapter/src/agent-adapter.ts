@@ -12,6 +12,9 @@ export function createAgentPrompt(project: string, feedback: CompozerFeedback): 
     `User feedback: ${feedback.message}`,
     `Source: ${source.file}:${source.line}:${source.column}`,
     `Component: ${source.component}`,
+    ...(feedback.sourceKind === "call-site"
+      ? ["Scope: Edit this call site. Keep other uses of the shared component unchanged."]
+      : []),
     `Source framework: ${source.framework ?? "unknown"}`,
     `DOM element: <${element.tag}>`,
     `DOM selector: ${element.selector}`,

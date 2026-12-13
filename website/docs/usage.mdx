@@ -18,10 +18,56 @@ location you selected.
 2. Move the pointer across the page. Compozer highlights the element under the pointer.
 3. Read its HTML tag, owning component, source file, and line from the tooltip.
 4. Click the element to lock the selection and open the feedback form.
-5. Choose **Open in editor** to jump to the source in VS Code, or write a note and choose
+5. If **Note source** appears, choose the definition or the call site you want to edit.
+6. Choose **Open in editor** to jump to the selected source in VS Code, or write a note and choose
    **Save note**.
 
 Press <kbd>Escape</kbd> once to cancel a locked selection. Press it again to leave inspect mode.
+
+## Choose a component call site
+
+Suppose a page renders a shared `TBPFlex` directly and again inside `Section`. Both instances
+can have the same native source ID. With an owner resolver, selecting the second instance
+can offer these targets.
+
+| Note source | Component | Edit here to change |
+| --- | --- | --- |
+| Definition · `src/Flex.tsx:43:5` | TBPFlex | The shared div |
+| Call site · `src/Section.tsx:27:5` | Section | How Section uses TBPFlex |
+| Call site · `src/ConsoleOverrides.tsx:80:5` | ConsoleOverrides | How this page uses Section |
+
+Choose the page call site to limit a change to that page. Switching preserves your draft and
+highlight. Each note keeps its own selection, even after reloading. A repeated list rendered
+from one JSX expression can still share a call site.
+
+### Provide owner metadata
+
+This option requires a build with `resolveSourceChain` support. It is unavailable in 0.1.0.
+In a browser integration, register locations by **Element** or use framework development
+metadata. Supply the component that contains each JSX call, nearest first. Include only
+project-relative paths with one-based lines and columns.
+
+```ts
+import { mountCompozer, type SourceLocation } from "@alperreha/compozer/standalone";
+
+// Populate this map from your integration as instances mount or update.
+const owners = new WeakMap<Element, SourceLocation[]>();
+const dispose = mountCompozer({
+  resolveSourceChain: (element) => owners.get(element) ?? [],
+  defaultSource: "nearest-caller",
+});
+```
+
+The callback runs when a selection locks. It may return an array or a Promise. The definition
+is always first and selected by default. Set `defaultSource: "nearest-caller"` to prefer the
+first valid caller. The definition stays usable while waiting. Missing, empty or failed
+resolvers leave the original source available. Results for a cancelled selection are ignored.
+
+For Vite, disable automatic mounting with `compozer({ autoMount: false })` and mount once in
+the development entry. The React wrapper and `autoMountCompozer` accept the same options.
+For an existing Nx/Rspack setup, extend the standalone mount and keep the compiler and manifest.
+See the [React example](https://github.com/alperreha/compozer/blob/main/examples/react-vite/src/CallSites.tsx)
+and the [React 18 development resolver](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
 
 ## Copy for AI
 
@@ -30,21 +76,23 @@ Markdown into Copilot Chat or any other agent conversation with access to your p
 
 Open **Notes** to choose a subset and check the prompt preview. New pending notes are selected
 by default. Submitted notes stay available for manual selection. Each comment travels with the
-element it describes. Copying leaves your notes unchanged and makes no submission request.
+element it describes. The selected location is the edit target. The original DOM snapshot and
+route provide context. Copying leaves your notes unchanged and makes no submission request.
 
 ```markdown title="Example excerpt"
 ## Note cz_001
 
-- Source: src/Cart.tsx:12:5
-- Component: Cart (react)
-- Route: /cart
-- Element: <button>
-- Selector: "main > button"
-- Visible text: "Add to cart"
+- Source: src/ConsoleOverrides.tsx:80:5
+- Component: ConsoleOverrides (react)
+- Scope: Edit this call site. Keep other uses of the shared component unchanged.
+- Route: /console
+- Element: <div>
+- Selector: "main > div:nth-of-type(2)"
+- Visible text: "Overrides"
 
 Requested change
 
-> Add a cart icon before the label.
+> Move this section a little to the right.
 ```
 
 Check for sensitive content in notes, page text, selectors and paths before sharing. The prompt

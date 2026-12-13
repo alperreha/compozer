@@ -2,7 +2,7 @@
 id: agent-setup
 title: Agent instructions
 slug: /agent-setup
-description: Copy a complete setup task for an AI coding agent working in an existing Vite project.
+description: Set up Compozer in a Vite app or add per-instance note sources to an existing integration.
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -12,7 +12,8 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 Open your existing frontend workspace in Copilot Chat or another coding agent. Copy the
 instructions below into the conversation. The agent will check the build tool, preserve
-your Vite configuration and verify the integration.
+your existing integration and verify the result. For shared components, tell the agent where
+your app exposes development owner metadata and whether to prefer the nearest call site.
 
 <CodeBlock language="markdown" title="INSTRUCTIONS.md">{useDocusaurusContext().siteConfig.customFields.agentInstructions}</CodeBlock>
 

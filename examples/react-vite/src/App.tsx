@@ -1,3 +1,4 @@
+import { CallSites } from "./CallSites";
 import { TwitterCard } from "./TwitterCard";
 
 export function App() {
@@ -32,6 +33,7 @@ export function App() {
       <section className="demo-stage" aria-label="Feedback playground">
         <div className="stage-label">SAMPLE COMPONENT</div>
         <TwitterCard />
+        {import.meta.env.DEV && <CallSites />}
       </section>
     </main>
   );

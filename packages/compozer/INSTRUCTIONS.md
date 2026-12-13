@@ -5,19 +5,21 @@ element, save notes and copy them into an AI conversation. Keep the existing sta
 
 ## 1. Identify the app
 
-- Read the workspace instructions, package manifests, lockfile, dev script and Vite config.
+- Read the workspace instructions, package manifests, lockfile, dev script and bundler config.
   In a monorepo, work in the frontend package that actually serves the page.
 - Check the project's Node version against its installed Vite version. The package declares
   Node >=18 and Vite >=5. Use the host project's stricter requirements.
 - The built-in path handles Vite client apps with React, Solid or generic JSX in .jsx or .tsx
   files under the Vite root. It needs Vite to process index.html for automatic mounting.
-- For another bundler, server-only Node, Vue/Svelte templates or an SSR framework with custom
+- If the app already uses the compiler and standalone exports (for example, Nx with Rspack),
+  preserve the transform, v1 manifest, endpoints and cleanup. Skip the Vite setup below.
+- For other bundlers without an integration, server-only Node, Vue/Svelte templates or an SSR framework with custom
   HTML handling, explain the gap. Do not change frameworks or claim source mapping from
   a script tag alone. A custom integration needs source IDs and a matching manifest.
 
 ## 2. Make the smallest change
 
-Install the package as a dev dependency using the app's existing package manager. Choose one.
+For a new Vite integration, install the package as a dev dependency using the app's existing package manager. Choose one.
 
 ```sh
 npm install -D @alperreha/compozer
@@ -56,16 +58,50 @@ Leave development-only defaults in place. Do not add runtime imports to componen
 MCP, an editor receiver, credentials or AI SDKs. Add `.compozer/` to the app's gitignore if
 needed for optional JSON submissions. Keep the dev server local.
 
-## 3. Verify and report
+## 3. Support shared components when owner metadata is available
+
+Check whether the installed version exposes `resolveSourceChain` in `CompozerOverlayOptions`.
+Version 0.1.0 lacks this option. If necessary, use a release or local tarball that includes it.
+Keep definition-only inspection when the app cannot provide reliable ownership data.
+
+For an existing standalone mount, merge the options below into that mount. In Vite, use
+`compozer({ autoMount: false })` only when adding a manual development mount. Keep the compiler
+enabled, preserve base-prefixed endpoints, and dispose the mount during hot reload.
+
+```ts
+// Use the app's own development metadata provider in place of readOwnerLocations.
+const dispose = mountCompozer({
+  resolveSourceChain: (element, definition) => readOwnerLocations(element, definition),
+  defaultSource: "nearest-caller",
+});
+```
+
+- Resolve the clicked Element on each selection. Two elements can share a native ID.
+  Follow component owners, including wrappers with no DOM node. Do not infer callers from
+  DOM parents, cache them by ID or change the manifest.
+- Return an array or Promise of call sites ordered nearest first. Each entry needs a
+  project-relative file, one-based line and column, and the component containing the JSX
+  call. Map generated positions to original source. Keep different columns on the same line.
+- Compozer adds the definition first. Omit `defaultSource` to select it initially. Prefer
+  `"nearest-caller"` when the workflow targets one usage. Return an empty array when unknown.
+  See the [React 18 and Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+
+## 4. Verify and report
 
 1. Restart the existing dev command. Load an app route and confirm there is one Inspect button.
 2. Choose Inspect, hover and click a native element. Match its displayed file, line and
    column against the original JSX. Check the v1 manifest at the Vite base plus
    `__compozer/manifest` if the source is missing.
-3. In a clean browser context, save a test note. Open Notes and check the prompt preview.
+3. With a resolver, inspect two uses of a shared component, one through a wrapper. Type a draft,
+   switch **Note source** and check that the highlight and draft stay in place. Save separate
+   notes. Confirm the chosen file, line, column and component for each note, with the original
+   element and route. Confirm that missing owner data still allows saving the definition.
+4. In a clean browser context, save a test note. Open Notes and check the prompt preview.
    Verify Copy for AI in an isolated clipboard when available. Check that copying leaves
    the note pending and does not post feedback. Never use Submit or Clear on user data.
-4. Run the app's own build and relevant checks. Confirm the production HTML and client
+5. Run the app's own build and relevant checks. Confirm the production HTML and client
    scripts contain no injected inspector, `data-compozer-id` or Compozer development URLs.
-5. Report the app, changed files, commands, local URL and any checks you could not run.
-   Tell the user to select Inspect → Save note → Copy for AI and paste into their chosen chat.
+6. Report the app, changed files, commands, local URL, available sources and any checks you could not run.
+   Explain Inspect → Note source (when available) → Save note → Copy for AI.
+   When implementing a call-site note, keep the change local to that usage and verify other
+   instances remain unchanged.

@@ -78,3 +78,8 @@ button { font: inherit; }
   text-decoration: none;
 }
 .docs-link:hover, .docs-link:focus-visible { text-decoration: underline; }
+
+.demo-stage:has(.call-sites) { align-content: center; gap: 24px; padding: 65px 0 32px; }
+.call-sites { display: grid; width: min(590px, calc(100% - 60px)); grid-template-columns: 1fr 1fr; gap: 12px; }
+.call-sites p { grid-column: 1 / -1; color: #a1a1aa; margin: 0; font-size: 14px; }
+.shared-flex { padding: 14px; color: #ddd6fe; border-radius: 12px; background: #272039; text-align: center; }

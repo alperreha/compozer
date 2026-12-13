@@ -27,7 +27,7 @@ Each of these commands also starts [local documentation](http://localhost:3000/d
 1. Click **Inspect** in the bottom right. The default shortcut is **Cmd/Ctrl + Shift + C**.
    Some browsers reserve it for DevTools.
 2. Hover over a component and click an element to lock the selection.
-3. Choose **Open in editor** to navigate to its source in VS Code, or enter feedback and click
+3. Choose **Note source** when available, then **Open in editor** to navigate to that source in VS Code, or enter feedback and click
    **Save note**. Notes stay in browser storage.
 4. Click **Copy for AI** and paste the Markdown into Copilot Chat or another agent. Open
    **Notes** to select a subset and preview the text. Copying never submits notes.
@@ -38,6 +38,16 @@ Each of these commands also starts [local documentation](http://localhost:3000/d
 the server also asks the editor adapter to clear its queue.
 
 See the [example guide](./examples/README.md) and [implementation plan](./docs/implementation-plan.md).
+
+## Target one use of a shared component
+
+Inspect **Direct** and **Via Section** in the React example. They share a native definition.
+Choose a caller in **Note source** to target a particular usage. Changing the selection keeps
+the draft and highlight. **Copy for AI** includes the selected component and exact coordinates
+along with the original route and element.
+
+The optional [resolveSourceChain callback](./packages/compozer/PROTOCOL.md#per-instance-call-sites)
+uses your integration's owner metadata. See the [React 18 + Rspack recipe](./examples/react18-rspack/).
 
 ## Add Compozer to an app
 

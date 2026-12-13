@@ -1,5 +1,5 @@
 import { styles } from "./styles";
-import type { SourceManifestEntry } from "../types";
+import type { SourceLocation, SourceManifestEntry } from "../types";
 
 export interface Target {
   element: Element;
@@ -37,6 +37,10 @@ export function createView() {
     </section>
     <form id="panel" aria-labelledby="heading" hidden>
       <div id="heading"></div>
+      <label id="source-picker" hidden>
+        Note source
+        <select id="source" aria-label="Note source"></select>
+      </label>
       <div id="location"></div>
       <textarea aria-label="Feedback" placeholder="What should change?"></textarea>
       <div id="actions">
@@ -52,6 +56,8 @@ export function createView() {
   const button = (id: string) => shadow.getElementById(id) as HTMLButtonElement;
   const panel = shadow.querySelector("form")!;
   const draft = panel.querySelector("textarea")!;
+  const picker = shadow.getElementById("source-picker")!;
+  const sourceSelect = panel.querySelector("select")!;
   const highlight = shadow.getElementById("highlight")!;
   const tip = shadow.getElementById("tip")!;
   const toast = shadow.getElementById("toast")!;
@@ -66,30 +72,51 @@ export function createView() {
       height: `${height}px`,
     });
     tip.style.left = `${Math.max(4, Math.min(left, innerWidth - tip.offsetWidth - 4))}px`;
-    tip.style.top = `${Math.max(4, top - 30)}px`;
+    const tipTop = Math.max(4, top - tip.offsetHeight - 4);
+    tip.style.top = `${tipTop}px`;
     if (panel.hidden) return;
     const y =
-      bottom + panel.offsetHeight + 24 <= innerHeight ? bottom + 12 : top - panel.offsetHeight - 12;
+      bottom + panel.offsetHeight + 24 <= innerHeight ? bottom + 12 : tipTop - panel.offsetHeight - 8;
     panel.style.top = `${Math.max(12, Math.min(y, innerHeight - panel.offsetHeight - 12))}px`;
     panel.style.left = `${Math.max(12, Math.min(left, innerWidth - panel.offsetWidth - 12))}px`;
+  }
+
+  function showSource(element: Element, source: SourceLocation, locked: boolean) {
+    const location = `${source.file}:${source.line}`;
+    const hint = locked ? "selected" : "click to select";
+    tip.textContent = `${element.localName} · ${source.component} · ${location} · ${hint}`;
+    if (locked) {
+      shadow.getElementById("heading")!.textContent = `Feedback · ${source.component}`;
+      shadow.getElementById("location")!.textContent = `${location}:${source.column}`;
+    }
+    position(element);
+  }
+
+  function showSources(sources: SourceLocation[], selected: number) {
+    const options = sources.map(({ component, file, line, column }, index) => {
+      const label = index === 0 ? "Definition" : "Call site";
+      return new Option(`${label} · ${component} · ${file}:${line}:${column}`, String(index));
+    });
+    sourceSelect.replaceChildren(...options);
+    sourceSelect.selectedIndex = selected;
+    picker.hidden = false;
   }
 
   function display(target: Target | null, locked = false) {
     highlight.hidden = tip.hidden = !target;
     panel.hidden = !locked;
     review.hidden = button("copy").hidden = locked;
+    if (!picker.hidden) {
+      picker.hidden = true;
+      sourceSelect.replaceChildren();
+    }
     if (!target) return;
     const { element, source } = target;
-    const location = `${source.file}:${source.line}`;
-    const hint = locked ? "selected" : "click to select";
-    tip.textContent = `${element.localName} · ${source.component} · ${location} · ${hint}`;
+    showSource(element, source, locked);
     if (locked) {
       closeNotes();
-      shadow.getElementById("heading")!.textContent = `Feedback · ${source.component}`;
-      shadow.getElementById("location")!.textContent = `${location}:${source.column}`;
       draft.focus({ preventScroll: true });
     }
-    position(element);
   }
 
   const review = button("review");
@@ -117,6 +144,9 @@ export function createView() {
     panel,
     draft,
     display,
+    sourceSelect,
+    showSource,
+    showSources,
     position,
     notify,
     toggle: button("toggle"),

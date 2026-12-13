@@ -117,6 +117,21 @@ framework-specific selection branches.
 Copy for AI is the default handoff. SQLite and MCP are outside the initial implementation.
 Keep JSON submission and VS Code forwarding optional.
 
+## Feature request · Select a component call site for notes and Copy for AI
+
+Reported with React 18 and an Nx/Rspack integration using the compiler and standalone exports.
+Two uses of a shared component point to the same native definition. A developer needs to
+target the page or an intermediate owner when the requested edit applies to one usage.
+
+- [x] Resolve owners per clicked element, preserve the shared manifest, and keep the native
+      definition available even if metadata is missing or the lookup fails.
+- [x] Preserve the draft, highlight and earlier notes when changing targets.
+- [x] Use the chosen component and exact coordinates in editor navigation, Notes, preview,
+      Copy for AI and optional submission. Preserve the original element and route.
+- [x] Cover wrappers without DOM nodes, same-line columns, async cancellation and clipboard
+      behavior without submission. See the [browser test](../e2e/inspect.spec.ts) and
+      [resolver tests](../packages/compozer/test/source-chain.test.ts).
+
 ## 5. Restore notes to the right DOM instance
 
 Depends on phases 2 and 3. Verify against phase 4 before release.

@@ -171,3 +171,90 @@ test("clipboard denial selects the prompt for manual copying", async ({ page }) 
     await preview.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart),
   ).toBe((await preview.inputValue()).length);
 });
+
+test("React owners select a per-note edit target and keep the clicked element as context", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const feedback: string[] = [];
+  await page.route("**/__compozer/feedback", async (route) => {
+    feedback.push(route.request().method());
+    await route.abort();
+  });
+  await page.route("**/__compozer/open", (route) => route.fulfill({ json: {} }));
+  await page.goto("http://localhost:5300/settings?token=private#tab");
+  const host = page.locator("rehash-compozer");
+  const direct = page.getByText("Direct", { exact: true });
+  const nested = page.getByText("Via Section", { exact: true });
+  const id = await direct.getAttribute("data-compozer-id");
+  expect(id).toBeTruthy();
+  expect(await nested.getAttribute("data-compozer-id")).toBe(id);
+  const picker = host.getByRole("combobox", { name: "Note source" });
+  const draft = host.getByRole("textbox", { name: "Feedback" });
+  const save = host.getByRole("button", { name: "Save note" });
+  const file = "src/CallSites.tsx";
+  const lines = readFileSync("examples/react-vite/" + file, "utf8").split("\n");
+  const location = (tag: string) => {
+    const line = lines.findIndex((text) => text.includes(tag));
+    expect(line).toBeGreaterThanOrEqual(0);
+    return `${file}:${line + 1}:${lines[line].indexOf(tag) + 1}`;
+  };
+  const first = location('<TBPFlex label="Direct"');
+  const wrapper = location('<TBPFlex label="Via Section"');
+  const outer = location("<Section caller=");
+  await host.getByText("Inspect", { exact: true }).click();
+  await direct.click();
+  await expect(picker.locator("option")).toHaveText([
+    "Definition · TBPFlex · " + location("<div ref="),
+    "Call site · CallSites · " + first,
+  ]);
+  await picker.selectOption("1");
+  await draft.fill("Align the direct instance");
+  await save.click();
+  await nested.click();
+  await expect(picker).toHaveValue("0");
+  await expect(picker.locator("option")).toHaveText([
+    "Definition · TBPFlex · " + location("<div ref="),
+    "Call site · Section · " + wrapper,
+    "Call site · CallSites · " + outer,
+  ]);
+  await draft.fill("Only change this section");
+  const highlight = host.locator("#highlight");
+  const bounds = await highlight.boundingBox();
+  await picker.selectOption("1");
+  await expect(host.locator("#location")).toHaveText(wrapper);
+  await expect(host.locator("#heading")).toContainText("Section");
+  await picker.selectOption("2");
+  await expect(draft).toHaveValue("Only change this section");
+  expect(await highlight.boundingBox()).toEqual(bounds);
+  const opened = page.waitForRequest("**/__compozer/open");
+  await host.getByText("Open in editor").click();
+  const source = (await opened).postDataJSON();
+  expect(source.component).toBe("CallSites");
+  expect(`${source.file}:${source.line}:${source.column}`).toBe(outer);
+  await save.click();
+  await page.reload();
+  await host.getByRole("button", { name: "Notes 2" }).click();
+  const rows = host.locator("#list code");
+  await expect(rows).toHaveText(["<div> · CallSites · " + first, "<div> · CallSites · " + outer]);
+  const prompt = await host.getByLabel("Prompt preview").inputValue();
+  for (const text of [
+    first,
+    outer,
+    "Component: CallSites (react)",
+    "Scope: Edit this call site",
+    "Route: /settings",
+    "Element: <div>",
+    'Visible text: "Via Section"',
+    "Only change this section",
+  ]) {
+    expect(prompt).toContain(text);
+  }
+  expect(prompt).not.toContain(wrapper);
+  expect(prompt).not.toContain("private");
+  await host.getByText("Copy for AI", { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(prompt);
+  await expect(host.getByText("Submit", { exact: true })).toBeEnabled();
+  expect(feedback).toEqual([]);
+});

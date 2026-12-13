@@ -41,16 +41,40 @@ DOM APIs and scoped CSS. Only the optional React component wrapper imports React
 ## Copy notes into an AI conversation
 
 1. Click **Inspect** or press **Cmd/Ctrl + Shift + C** and select a native element.
-2. Write a comment and click **Save note**. Repeat for other elements.
+2. Choose **Note source** if available. Write a comment and click **Save note**. Repeat for other elements.
 3. Open **Notes** to review or select notes. Check for sensitive text before sharing.
 4. Click **Copy for AI** and paste the prompt into your chosen chat. The browser copies the note,
-   source location, component, route and element context. It omits URL queries and fragments.
+   chosen source location, component, route and original element context. It omits URL queries and fragments.
 
 Copying requires no external service and leaves pending notes in `localStorage`. If the browser
 denies clipboard access, copy the selected preview manually.
 
 **Submit** optionally saves all pending notes to `.compozer/feedback.json` and forwards them
 to a configured editor adapter. **Clear** resets browser notes, the file and the adapter queue.
+
+## Target a shared component or one of its callers
+
+Pass `resolveSourceChain(element, definition)` to the standalone mount, `autoMountCompozer`
+or the React wrapper. Return the instance's call sites nearest first, synchronously or as
+a Promise. Use project-relative paths and one-based coordinates. For Vite, set
+`compozer({ autoMount: false })` before mounting manually in the development entry.
+
+```ts
+import { mountCompozer, type SourceLocation } from "@alperreha/compozer";
+
+// Register each element's owner locations from your development integration.
+const owners = new WeakMap<Element, SourceLocation[]>();
+const dispose = mountCompozer({
+  resolveSourceChain: (element) => owners.get(element) ?? [],
+  defaultSource: "nearest-caller",
+});
+```
+
+Omit `defaultSource` to start at the native definition. The picker appears only with valid
+callers. Switching sources keeps the same highlight and draft. The selected target follows
+the note through editor navigation, preview, copying and optional submission.
+See the [protocol](./PROTOCOL.md#per-instance-call-sites) and
+[React 18 + Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
 
 ## Manual or CDN mount
 

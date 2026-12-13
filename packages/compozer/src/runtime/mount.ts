@@ -77,7 +77,8 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
         globalThis.crypto?.randomUUID?.() ??
         `cz_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       message,
-      source: target.source,
+      source: { ...target.source },
+      sourceKind: target.sourceKind,
       element: elementSnapshot(target.element),
       page: { url: location.href, title: document.title },
       createdAt: new Date().toISOString(),

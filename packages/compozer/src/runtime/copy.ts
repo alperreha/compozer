@@ -10,8 +10,8 @@ function route(url: string): string {
 }
 
 function describe(note: CompozerFeedback): string {
-  const { file, line, column } = note.source;
-  return `<${note.element.tag}> · ${file}:${line}:${column}`;
+  const { file, line, column, component } = note.source;
+  return `<${note.element.tag}> · ${component} · ${file}:${line}:${column}`;
 }
 
 export function formatPrompt(notes: CompozerFeedback[], project?: string): string {
@@ -31,6 +31,9 @@ export function formatPrompt(notes: CompozerFeedback[], project?: string): strin
       "",
       `- Source: ${source.file}:${source.line}:${source.column}`,
       `- Component: ${source.component} (${source.framework ?? "unknown"})`,
+      ...(note.sourceKind === "call-site"
+        ? ["- Scope: Edit this call site. Keep other uses of the shared component unchanged."]
+        : []),
       `- Route: ${route(note.page.url)}`,
       `- Element: <${element.tag}>`,
       `- Selector: ${JSON.stringify(element.selector)}`,

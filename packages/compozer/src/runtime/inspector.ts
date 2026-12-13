@@ -1,8 +1,18 @@
-import type { CompozerOverlayOptions, SourceManifest } from "../types";
+import type {
+  CompozerFeedback,
+  CompozerOverlayOptions,
+  SourceLocation,
+  SourceManifest,
+} from "../types";
 import { shortcutLabel, shortcutMatches } from "./dom";
+import { sourceChoices } from "./sources";
 import type { Target, View } from "./view";
 
 const attribute = "data-compozer-id";
+
+interface Selection extends Pick<CompozerFeedback, "source" | "sourceKind"> {
+  element: Element;
+}
 
 export function createInspector(
   view: View,
@@ -10,12 +20,15 @@ export function createInspector(
     shortcut = "mod+shift+c",
     manifestEndpoint = "/__compozer/manifest",
     initiallyActive,
+    resolveSourceChain,
+    defaultSource = "definition",
   }: CompozerOverlayOptions,
   signal: AbortSignal,
 ) {
   let active = false;
   let locked = false;
   let current: Target | null = null;
+  let choices: SourceLocation[] = [];
   let candidate: Element | null = null;
   let revision = 0;
   let entries: SourceManifest["entries"] = {};
@@ -45,10 +58,28 @@ export function createInspector(
     revision++;
     locked = false;
     current = candidate = null;
+    choices = [];
     view.display(null);
     view.draft.value = "";
     view.save.disabled = true;
   }
+
+  function selection(): Selection | null {
+    if (!locked || !current) return null;
+    const index = view.sourceSelect.selectedIndex;
+    if (index < 0) return current;
+    return {
+      element: current.element,
+      source: choices[index],
+      sourceKind: index === 0 ? "definition" : "call-site",
+    };
+  }
+
+  function updateSource() {
+    const target = selection();
+    if (target) view.showSource(target.element, target.source, true);
+  }
+  view.sourceSelect.onchange = updateSource;
 
   function setActive(value: boolean) {
     view.closeNotes();
@@ -78,6 +109,21 @@ export function createInspector(
     }
     current = { element, source };
     view.display(current, select);
+    if (!select || !resolveSourceChain) return;
+
+    // The definition is immediately usable even while a host resolver is pending.
+    try {
+      const callers = await resolveSourceChain(element, { ...source });
+      if (signal.aborted || token !== revision || !locked) return;
+      if (!element.isConnected || element.getAttribute(attribute) !== id) return;
+      choices = sourceChoices(source, callers);
+    } catch {
+      return;
+    }
+    if (choices.length > 1) {
+      view.showSources(choices, defaultSource === "nearest-caller" ? 1 : 0);
+      updateSource();
+    }
   }
 
   function onPointer(event: MouseEvent) {
@@ -146,5 +192,5 @@ export function createInspector(
     options,
   );
   setActive(initiallyActive ?? false);
-  return { dismiss, selection: () => (locked ? current : null) };
+  return { dismiss, selection };
 }

@@ -22,7 +22,7 @@ button {
 }
 button:not(:disabled):hover { background-color: #334155; }
 button:disabled { opacity: .55; cursor: default; }
-button:focus-visible, textarea:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 button.primary { background: #2563eb; }
 button.primary:not(:disabled):hover { background: #1d4ed8; }
 #toolbar, #panel, #toast, #notes {
@@ -92,6 +92,9 @@ button.primary:not(:disabled):hover { background: #1d4ed8; }
   padding: 16px;
 }
 #heading { font-size: 15px; font-weight: 650; }
+#source-picker { display: grid; gap: 5px; margin: 10px 0 6px; color: #cbd5e1; font-size: 12px; }
+#source { min-width: 0; width: 100%; padding: 7px; border: 1px solid #475569; border-radius: 8px;
+  background: #1e293b; color: #f8fafc; font: inherit; text-overflow: ellipsis; }
 #location { color: #93c5fd; font: 12px/1.5 ui-monospace, monospace; margin-top: 4px; }
 textarea { display: block; width: 100%; resize: vertical; min-height: 90px; margin: 14px 0;
   background: #020617; border: 1px solid #475569; border-radius: 8px; padding: 10px; }

@@ -26,6 +26,11 @@ A **compiler adapter** marks source elements. The optional **editor adapter** fo
 feedback to a local receiver. A chat application needs neither an extension nor access to
 the local server to receive text you paste.
 
+An optional browser [source resolver](./usage.mdx#choose-a-component-call-site) supplies
+component call sites per rendered instance. This works with the v1 manifest and standalone
+runtime, including custom Nx/Rspack integrations. The automatic Vite mount provides native
+definitions. Pass the resolver to a manual browser mount to enable the picker.
+
 ## From a source tag to a note
 
 1. **Node.js** loads the Vite plugin in the app's existing development server.

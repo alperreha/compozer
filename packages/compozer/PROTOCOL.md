@@ -36,6 +36,35 @@ The development server exposes `GET /__compozer/manifest` as JSON:
 The built-in compiler records `react`, `solid`, or `jsx`. Custom adapters can supply their own framework names. Consumers must ignore unknown
 fields so the protocol can grow without breaking version 1 readers.
 
+## Per-instance call sites
+
+The v1 manifest describes native definitions. Multiple rendered instances may share an ID.
+An integration can provide a browser callback in `CompozerOverlayOptions` to resolve the
+component ownership chain on selection.
+
+```ts
+resolveSourceChain?: (
+  element: Element,
+  source: SourceLocation,
+) => SourceLocation[] | Promise<SourceLocation[]>;
+defaultSource?: "definition" | "nearest-caller";
+```
+
+Return the nearest call site first and proceed outward through component owners. A wrapper can
+have no DOM node. Each location names the component containing the call and uses the same project
+root as the manifest. Supply one-based original coordinates. The framework defaults to the
+definition's framework. The inspector skips invalid paths, invalid positions and repeated
+file/line/column tuples. It keeps distinct columns on a single line.
+
+The inspector prepends the native definition and selects it unless the integration prefers
+the nearest caller. An empty or failed lookup keeps native inspection available. Call sites
+belong to the selected element and never replace a manifest entry.
+
+`feedback.source` is the chosen edit target. With multiple options, `feedback.sourceKind` is
+`"definition"` or `"call-site"`. Older notes and definition-only flows can omit this field.
+The original element and page remain the snapshot context. The clipboard includes only the
+route from the page URL. The complete ownership chain stays out of storage and the prompt.
+
 ## Compiler API
 
 React and Solid JSX adapters share the pre-transform:

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { mountCompozer } from "./runtime/mount";
 import type { CompozerOverlayOptions } from "./types";
 
@@ -13,7 +13,15 @@ export function CompozerOverlay({
   storageKey,
   shortcut,
   initiallyActive,
+  resolveSourceChain,
+  defaultSource,
 }: CompozerOverlayOptions) {
+  // An inline resolver can change on every render. Keep the inspector and draft mounted.
+  const resolver = useRef(resolveSourceChain);
+  useEffect(() => {
+    resolver.current = resolveSourceChain;
+  }, [resolveSourceChain]);
+
   useEffect(
     () =>
       mountCompozer({
@@ -24,8 +32,19 @@ export function CompozerOverlay({
         storageKey,
         shortcut,
         initiallyActive,
+        resolveSourceChain: (element, source) => resolver.current?.(element, source) ?? [],
+        defaultSource,
       }),
-    [endpoint, openEndpoint, manifestEndpoint, project, storageKey, shortcut, initiallyActive],
+    [
+      endpoint,
+      openEndpoint,
+      manifestEndpoint,
+      project,
+      storageKey,
+      shortcut,
+      initiallyActive,
+      defaultSource,
+    ],
   );
   return null;
 }
