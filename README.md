@@ -31,8 +31,6 @@ Each of these commands also starts [local documentation](http://localhost:3000/d
    **Save note**. Notes stay in browser storage.
 4. Click **Copy for AI** and paste the Markdown into Copilot Chat or another agent. Open
    **Notes** to select a subset and preview the text. Copying never submits notes.
-5. Optionally click **Submit** to write all pending notes to `.compozer/feedback.json` in the
-   example directory. The React example also forwards submissions to a running VS Code adapter.
 
 **Clear** removes the browser queue and clears the project's feedback file. When configured,
 the server also asks the editor adapter to clear its queue.
@@ -105,7 +103,8 @@ Source inspection requires instrumented markup and a matching manifest. See the
 ### VS Code integration
 
 The optional [VS Code adapter](./packages/vscode-adapter/README.md) listens on
-`127.0.0.1:47321`. Vite saves notes before forwarding them. Use `action: "queue"` to collect
+`127.0.0.1:47321`. The toolbar hides **Submit** in this release. For batches posted to the
+feedback API, Vite saves notes before forwarding them. Use `action: "queue"` to collect
 notes or `action: "generate"` to start a Copilot Chat conversation.
 
 ```ts

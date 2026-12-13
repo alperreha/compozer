@@ -26,8 +26,7 @@ dedicated port and browser storage. Stop any process already using that port bef
 3. Click the target. Check the file, line and column. In the JSX app the count should stay unchanged.
 4. Choose **Cancel** to resume inspection or enter feedback and choose **Save note**.
 5. Choose **Notes** to preview a selection. Click **Copy for AI** and paste the prompt into a chat.
-6. Optionally click **Submit** to write the note to the example's `.compozer/feedback.json`.
-   In React this may also launch Copilot Chat if the VS Code receiver is running.
+6. Confirm that **Submit** stays hidden and copying leaves the note available in **Notes**.
 
 Solid uses automatic injection. React and generic JSX manually mount the inspector in
 development with `autoMount: false`. All three use the same standalone runtime.

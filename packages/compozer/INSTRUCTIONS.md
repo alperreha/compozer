@@ -98,7 +98,7 @@ const dispose = mountCompozer({
    element and route. Confirm that missing owner data still allows saving the definition.
 4. In a clean browser context, save a test note. Open Notes and check the prompt preview.
    Verify Copy for AI in an isolated clipboard when available. Check that copying leaves
-   the note pending and does not post feedback. Never use Submit or Clear on user data.
+   the note pending and does not post feedback. Keep Submit hidden. Never send or clear user notes.
 5. Run the app's own build and relevant checks. Confirm the production HTML and client
    scripts contain no injected inspector, `data-compozer-id` or Compozer development URLs.
 6. Report the app, changed files, commands, local URL, available sources and any checks you could not run.

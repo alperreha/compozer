@@ -25,7 +25,8 @@ compozer({
 })
 ```
 
-When the browser's **Submit** button is selected, Vite first writes
+The toolbar hides **Submit** in this release. Saving and copying notes stay local to the
+browser. When an API client posts a batch to `/__compozer/feedback`, Vite first writes
 `.compozer/feedback.json`. It then sends a `generate` envelope to this extension. The extension:
 
 1. Keeps each item in its in-memory queue.

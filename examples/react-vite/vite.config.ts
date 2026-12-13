@@ -10,7 +10,7 @@ export default defineConfig({
       project: "react-vite-example",
       outputFile: ".compozer/feedback.json",
       autoMount: false, // The browser entry supplies the per-instance source resolver.
-      // Start the VS Code extension; Submit then opens a new Copilot Chat agent conversation.
+      // Optional receiver for feedback API clients. Copy for AI stays in the browser.
       adapter: { url: "http://127.0.0.1:47321/compozer/feedback" },
     }),
     react(),

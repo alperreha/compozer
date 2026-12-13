@@ -49,8 +49,8 @@ DOM APIs and scoped CSS. Only the optional React component wrapper imports React
 Copying requires no external service and leaves pending notes in `localStorage`. If the browser
 denies clipboard access, copy the selected preview manually.
 
-**Submit** optionally saves all pending notes to `.compozer/feedback.json` and forwards them
-to a configured editor adapter. **Clear** resets browser notes, the file and the adapter queue.
+The toolbar hides **Submit** in this release. **Clear** resets browser notes, the feedback
+file and the adapter queue.
 
 ## Target a shared component or one of its callers
 
@@ -72,7 +72,7 @@ const dispose = mountCompozer({
 
 Omit `defaultSource` to start at the native definition. The picker appears only with valid
 callers. Switching sources keeps the same highlight and draft. The selected target follows
-the note through editor navigation, preview, copying and optional submission.
+the note through editor navigation, preview and copying.
 See the [protocol](./PROTOCOL.md#per-instance-call-sites) and
 [React 18 + Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
 

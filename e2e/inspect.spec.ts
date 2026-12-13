@@ -49,6 +49,8 @@ for (const { framework, port, button, file, component } of examples) {
     const host = page.locator("rehash-compozer");
     const target = page.getByRole("button", { name: button, exact: true });
     await expect(host).toHaveCount(1);
+    const submit = host.locator("#submit");
+    await expect(submit).toBeHidden();
     await target.click();
     if (framework === "solid") await expect(page.getByText("You voted for Vue.")).toBeVisible();
     const before = await page.locator("main").innerText();
@@ -70,8 +72,12 @@ for (const { framework, port, button, file, component } of examples) {
     ).toBeVisible();
     await editor.fill("Try a smaller button");
     await host.getByRole("button", { name: "Save note" }).click();
+    await expect(submit).toBeHidden();
     await page.reload();
-    const submit = host.getByText("Submit", { exact: true });
+    await expect(submit).toBeHidden();
+    expect(requests).toEqual([]);
+    // Reveal the retained control only in this isolated test to exercise retries.
+    await submit.evaluate((button: HTMLButtonElement) => { button.hidden = false; });
     await expect(submit).toBeEnabled();
     await submit.click();
     await expect(host.getByRole("status")).toContainText("503");
@@ -82,7 +88,8 @@ for (const { framework, port, button, file, component } of examples) {
     await expect(host.getByRole("status")).toHaveText("Notes cleared.");
     await expect(host.getByText("Clear", { exact: true })).toBeHidden();
     await page.reload();
-    await expect(host.getByText("Submit", { exact: true })).toBeDisabled();
+    await expect(submit).toBeHidden();
+    await expect(submit).toBeDisabled();
     await expect(host.getByText("Clear", { exact: true })).toBeHidden();
     expect(requests).toEqual(["POST", "POST", "DELETE"]);
   });
@@ -148,7 +155,8 @@ test("copy selected notes with element context without submitting them", async (
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe(await preview.inputValue());
-  await expect(host.getByText("Submit", { exact: true })).toBeEnabled();
+  await expect(host.locator("#submit")).toBeHidden();
+  await expect(host.locator("#submit")).toBeEnabled();
   expect(requests).toEqual([]);
 });
 
@@ -255,6 +263,7 @@ test("React owners select a per-note edit target and keep the clicked element as
   expect(prompt).not.toContain("private");
   await host.getByText("Copy for AI", { exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(prompt);
-  await expect(host.getByText("Submit", { exact: true })).toBeEnabled();
+  await expect(host.locator("#submit")).toBeHidden();
+  await expect(host.locator("#submit")).toBeEnabled();
   expect(feedback).toEqual([]);
 });

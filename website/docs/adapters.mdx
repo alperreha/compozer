@@ -43,7 +43,7 @@ definitions. Pass the resolver to a manual browser mount to enable the picker.
    with controls and styles. Inspect resolves the closest marked element on the event path.
 4. **Save note** stores the message and the source, page and DOM snapshots in browser storage.
    **Copy for AI** builds Markdown in the browser. Nothing is sent to an AI service.
-5. **Submit** optionally sends all pending notes to Node. The server merges records by note ID
+5. For batches sent through the feedback API, the server merges records by note ID
    in `.compozer/feedback.json` under the Vite root. It forwards them only if an editor
    adapter is configured.
 

@@ -25,7 +25,7 @@ export function createView() {
       <button id="toggle">Inspect</button>
       <button id="review" aria-expanded="false" aria-controls="notes" title="Choose notes to copy">Notes <span id="count"></span></button>
       <button class="primary" id="copy">Copy for AI</button>
-      <button id="submit" title="Send all pending notes to the development server">Submit</button>
+      <button id="submit" hidden title="Send all pending notes to the development server">Submit</button>
       <button id="clear" title="Clear notes from the browser, feedback file and editor queue">Clear</button>
     </div>
     <section id="notes" aria-label="Saved notes" hidden>
@@ -33,7 +33,7 @@ export function createView() {
       <div id="list"></div>
       <label for="preview">Prompt preview</label>
       <textarea readonly id="preview"></textarea>
-      <small>Review the text before sharing. Submit sends all pending notes.</small>
+      <small>Review the selected notes before copying them into your chat.</small>
     </section>
     <form id="panel" aria-labelledby="heading" hidden>
       <div id="heading"></div>

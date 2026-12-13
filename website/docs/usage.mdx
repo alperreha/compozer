@@ -99,10 +99,11 @@ Check for sensitive content in notes, page text, selectors and paths before shar
 omits the host, query string and fragment. If the browser blocks clipboard access, the preview
 opens with the text selected. Press **Ctrl+C** or **Cmd+C** to copy manually.
 
-## Submit feedback
+## Feedback API {#submit-feedback}
 
-**Submit** is optional. It sends **all pending notes** to the Vite development server, regardless
-of which notes you selected for copying. Unlike the clipboard prompt, the stored record includes
+The toolbar hides **Submit** in this release. **Save note** stores feedback in the browser.
+Use **Copy for AI** to share selected notes. API clients can still post batches to
+`/__compozer/feedback`. Unlike the clipboard prompt, the stored record includes
 the full page URL. Add `.compozer/` to your app's `.gitignore` before saving local feedback files.
 
 By default, the server writes them to:
@@ -176,7 +177,7 @@ compozer({
 })
 ```
 
-With the adapter running, **Submit** persists the JSON store and then opens a fresh Copilot Chat
+With the adapter running, a batch posted to the feedback API updates the JSON store and opens a fresh Copilot Chat
 conversation in agent mode. One batch prompt points Copilot to `.compozer/feedback.json` and asks it
 to inspect, implement, and verify all newly submitted IDs. Install and sign in to GitHub Copilot Chat
 in the VS Code window that runs the adapter.
