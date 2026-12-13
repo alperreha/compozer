@@ -53,38 +53,28 @@ DOM APIs and scoped CSS. Only the optional React component wrapper imports React
 Copying requires no external service and leaves pending notes in `localStorage`. If the browser
 denies clipboard access, copy the selected preview manually.
 
-Version 0.2.0 hides **Submit** in the toolbar. The feedback API remains available.
+Compozer hides **Submit** in the toolbar. The feedback API remains available.
 **Clear** resets browser notes, the feedback file and the configured adapter queue.
 
 ## Target a shared component or one of its callers
 
-**Upgrading from 0.1.0?** Run `npm install -D @alperreha/compozer@^0.2.0` and restart the
-dev server. Keep your compiler and v1 manifest. **Note source** requires owner metadata
-from your app. If the lookup fails or returns no callers, you can still save a note on
-the native definition.
+React 18 and 19 development builds support automatic call sites in 0.3.0. Upgrade with
+`npm install -D @alperreha/compozer@^0.3.0` and restart the development server.
+Use the standard Vite setup above or keep your existing React or standalone mount.
+No extra setup is required for **Copy for AI**.
 
-Pass `resolveSourceChain(element, definition)` to the standalone mount, `autoMountCompozer`
-or the React wrapper. Return the instance's call sites nearest first, synchronously or as
-a Promise. Use project-relative paths and one-based coordinates. For Vite, set
-`compozer({ autoMount: false })` before mounting manually in the development entry.
+Select an element inside a shared component. **Note source** lists its definition first,
+then available callers from the nearest wrapper to the page. Switching keeps the draft
+and highlight. Choose a caller to ask the agent to change only that usage. Each saved
+note and its prompt contain one target and the original element context.
 
-```ts
-import { mountCompozer, type SourceLocation } from "@alperreha/compozer";
-
-// Register each element's owner locations from your development integration.
-const owners = new WeakMap<Element, SourceLocation[]>();
-const dispose = mountCompozer({
-  resolveSourceChain: (element) => owners.get(element) ?? [],
-  defaultSource: "nearest-caller",
-});
-```
-
-Omit `defaultSource` to start at the native definition. The picker appears only with valid
-callers. Switching sources keeps the same highlight and draft. The selected target follows
-the note through editor navigation, preview and copying. For a call site, **Copy for AI**
-asks the agent to change only that usage and keep other instances unchanged.
-See the [protocol](https://github.com/alperreha/compozer/blob/main/packages/compozer/PROTOCOL.md#per-instance-call-sites) and
-[React 18 + Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+Compozer uses compiler positions and React development owner metadata. Missing metadata
+leaves the native definition available. Set `reactCallSites: false` in the Vite plugin or
+compiler to skip React call instrumentation. For other frameworks or a custom integration,
+pass `resolveSourceChain` to the browser mount to override discovery. A manual mount can
+prefer the first caller with `defaultSource: "nearest-caller"`.
+See the [protocol](https://github.com/alperreha/compozer/blob/main/packages/compozer/PROTOCOL.md#per-instance-call-sites)
+and [React 18 + Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
 
 ## Manual or CDN mount
 

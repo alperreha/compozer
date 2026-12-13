@@ -49,11 +49,11 @@ On **Via Section**, start a note and switch **Note source** from `TBPFlex` to `S
 component, file, line and column, keeps the original route and element for context, and asks
 the agent to leave other uses unchanged when you choose a call site.
 
-**Upgrading from 0.1.0?** Run `npm install -D @alperreha/compozer@^0.2.0` and restart the
-dev server. Your compiler and v1 manifest can stay as they are. To enable the picker, pass
-[`resolveSourceChain`](./packages/compozer/PROTOCOL.md#per-instance-call-sites) to the browser
-mount. Without valid callers, the inspector uses the native definition.
-See the [React 18 + Rspack recipe](./examples/react18-rspack/) for an existing integration.
+**React 18 and 19** support automatic call-site selection in development starting with
+0.3.0. Upgrade with `npm install -D @alperreha/compozer@^0.3.0` and restart Vite.
+Keep the standard plugin setup below. The inspector uses the native definition when
+no caller is available. A custom [`resolveSourceChain`](./packages/compozer/PROTOCOL.md#per-instance-call-sites)
+takes precedence. See the [React 18 + Rspack recipe](./examples/react18-rspack/) for other bundlers.
 
 ## Add Compozer to an app
 

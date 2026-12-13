@@ -1,8 +1,22 @@
 # React 18 with an existing Rspack integration
 
-This is a development-only resolver for an app that already uses the Compozer compiler,
-a v1 manifest, and the standalone inspector. For an Nx workspace, use the same source root
-as the existing compiler integration. Keep the existing builder and manifest endpoints. Copy
+## Automatic discovery in 0.3.0
+
+Keep the existing Nx builder, v1 manifest endpoint and inspector. Upgrade the compiler
+and runtime together. In development, run `transformJsxSource` with `framework: "react"`
+before the JSX transform on all relevant pages, wrappers and native definitions.
+Merge every returned manifest entry, including entries from components that only render
+other components. Let Rspack resolve `@alperreha/compozer/react-owners` from the package.
+
+Use the existing standalone or React mount without a custom callback for automatic
+discovery. Restart the dev server, select a wrapped element and check **Note source**
+against the original JSX. Older callbacks take precedence when present.
+
+## Optional React 18 override for 0.2.x or custom metadata
+
+Use this development-only example when the compiler cannot instrument callers and
+the React source metadata matches the original JSX. For an Nx workspace, use the same
+source root as the existing compiler integration. Copy
 [resolveSourceChain.ts](./resolveSourceChain.ts) into the app and update its existing mount.
 
 ```ts

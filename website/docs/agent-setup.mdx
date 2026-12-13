@@ -10,14 +10,34 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 # Agent instructions
 
-Open your existing frontend workspace in Copilot Chat or another coding agent. Copy the
-instructions below into the conversation. The agent will check the build tool, preserve
-your existing integration and verify the result. For shared components, tell the agent where
-your app exposes development owner metadata and whether to prefer the nearest call site.
+Compozer 0.3.0 discovers [React component owners](./usage.mdx#choose-a-component-call-site)
+automatically in supported development builds. Choose the page or wrapper to edit before
+saving a note. **Copy for AI** also works when only the native definition is available.
+
+## Enable call sites in an existing app
+
+Paste this request into your coding agent with the frontend workspace open. If the agent
+cannot read installed packages, include the full instructions below.
+
+```text
+Upgrade @alperreha/compozer to ^0.3.0 if needed using this app's package manager.
+Read node_modules/@alperreha/compozer/INSTRUCTIONS.md. Verify automatic call sites
+in React development mode. Preserve my compiler integration, manifest, settings
+and any intentional resolver. Use the default Vite mount for a new React setup.
+Verify a direct use and a nested use against the original JSX.
+Show me the Copy for AI excerpt for the page call site. If caller locations are
+unreliable, keep definition-only inspection and explain what metadata is missing.
+```
+
+To check the result, inspect a nested component, choose the page in **Note source**,
+save a note and open **Notes**. The preview should name the page and limit the change
+to that use. **Copy for AI** copies the preview. The other callers stay in the picker.
+
+## Full installation instructions
 
 <CodeBlock language="markdown" title="INSTRUCTIONS.md">{useDocusaurusContext().siteConfig.customFields.agentInstructions}</CodeBlock>
 
-The same [Markdown file](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md)
-ships with the package at `node_modules/@alperreha/compozer/INSTRUCTIONS.md`.
+This page follows the [repository instructions](https://github.com/alperreha/compozer/blob/main/packages/compozer/INSTRUCTIONS.md).
+Each release includes its own copy at `node_modules/@alperreha/compozer/INSTRUCTIONS.md`.
 
 After setup, use [Copy for AI](./usage.mdx) to share notes about specific elements.

@@ -1,5 +1,18 @@
 # @alperreha/compozer
 
+## 0.3.0
+
+### Minor Changes
+
+- Discover component call sites automatically in supported React 18 and 19 development
+  builds. The Vite plugin, React wrapper and standalone inspector use the original JSX
+  coordinates from the compiler. Choose a caller in **Note source** to scope **Copy for AI**
+  to that usage.
+- Existing `resolveSourceChain` callbacks take precedence. Set `reactCallSites: false`
+  on the compiler or Vite plugin to disable React call instrumentation.
+- For custom bundlers, upgrade compiler and runtime together, retain all v1 entries and
+  resolve the generated `@alperreha/compozer/react-owners` import in development.
+
 ## 0.2.0
 
 ### Minor Changes

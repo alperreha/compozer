@@ -61,7 +61,7 @@ export interface CompozerOverlayOptions {
   /** Use "mod" to accept either Command or Ctrl. */
   shortcut?: string;
   initiallyActive?: boolean;
-  /** Resolve this rendered instance's call sites, nearest owner first, on selection. */
+  /** Override automatic React discovery or supply another framework's callers, nearest first. */
   resolveSourceChain?: (
     element: Element,
     source: SourceLocation,

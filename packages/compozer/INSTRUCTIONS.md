@@ -3,6 +3,10 @@
 Integrate `@alperreha/compozer` into the target frontend. The user should be able to inspect an
 element, save notes and copy them into an AI conversation. Keep the existing stack and build.
 
+**React 18 and 19** with Compozer 0.3.0 can discover component call sites automatically
+in development. Start with the default plugin. Verify **Note source** before adding a
+custom resolver. **Copy for AI** works for both native definitions and individual callers.
+
 ## 1. Identify the app
 
 - Read the workspace instructions, package manifests, lockfile, dev script and bundler config.
@@ -20,10 +24,10 @@ element, save notes and copy them into an AI conversation. Keep the existing sta
 
 ## 2. Make the smallest change
 
-If Compozer is already installed, check the resolved version. For a 0.1.x project that needs
-call-site selection, upgrade the existing dependency to `@alperreha/compozer@^0.2.0` using
-the same package manager and workspace. Keep the compiler, v1 manifest and stored notes.
-Skip installation if the installed version already supports the requested workflow.
+Check the resolved package version. For automatic React call sites, upgrade 0.1.x or
+0.2.x to `@alperreha/compozer@^0.3.0` with the project's package manager, or use the
+supplied local package. Keep compiler and runtime versions aligned. Preserve the v1
+manifest, storage key and stored notes. Skip installation if already compatible.
 
 For a new Vite integration, install the package as a dev dependency using the app's existing package manager. Choose one.
 
@@ -64,32 +68,55 @@ Leave development-only defaults in place. Do not add runtime imports to componen
 MCP, an editor receiver, credentials or AI SDKs. Add `.compozer/` to the app's gitignore if
 needed for optional JSON submissions. Keep the dev server local.
 
-## 3. Support shared components when owner metadata is available
+## 3. Enable the caller picker for shared components
 
-Since 0.2.0, `CompozerOverlayOptions` accepts `resolveSourceChain`. The picker is opt-in.
-Keep definition-only inspection when the app cannot provide reliable ownership data.
+### React 18 and 19 in development
 
-For an existing standalone mount, merge the options below into that mount. In Vite, use
-`compozer({ autoMount: false })` only when adding a manual development mount. Keep the compiler
-enabled, preserve base-prefixed endpoints, and dispose the mount during hot reload.
+- **Vite** uses `[compozer(), react()]`. Keep automatic mounting enabled for a new setup.
+  Existing manual mounts, including `CompozerOverlay` and the standalone runtime, also
+  support automatic discovery. Keep one mount. No React-specific callback is required.
+- **Existing Nx/Rspack integration** — run `transformJsxSource` with `framework: "react"`
+  before JSX compilation on the shared component, wrappers and pages. Preserve all
+  manifest entries, even from files with no native tags. The development bundler must
+  resolve `@alperreha/compozer/react-owners`. See the
+  [React 18 recipe](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+- Restart the dev server. Inspect a nested component in the app. For example, a div created
+  by `TBPFlex` inside `Section` on the `ConsoleOverrides` page should offer
+  **TBPFlex → Section → ConsoleOverrides** in **Note source**.
+  The default selection is the definition. Select the page to target that page alone.
+- If callers are missing, check the React development build, plugin order, transformed
+  files, v1 manifest and any existing resolver. A custom `resolveSourceChain` overrides
+  automatic discovery even when it returns no results. Preserve intentional overrides.
+  A Vite or compiler option of `reactCallSites: false` disables React call instrumentation.
+  When no reliable caller is available, keep the native source and report the limitation.
 
-```ts
-// Use the app's own development metadata provider in place of readOwnerLocations.
-const dispose = mountCompozer({
-  resolveSourceChain: (element, definition) => readOwnerLocations(element, definition),
-  defaultSource: "nearest-caller",
-});
+### Optional custom integrations
+
+For Solid, generic JSX or an app with its own owner data, pass
+`resolveSourceChain(element, definition)` to the browser mount. With Vite, switch to
+`autoMount: false` only when adding a manual mount. Preserve the existing development
+guard, base-prefixed endpoints and cleanup. Return an array or Promise of locations,
+nearest caller first. Omit the definition. Use project-relative files, one-based lines
+and columns and the component containing the JSX call. Check original JSX positions
+after transforms. Follow component ownership, including wrappers without DOM nodes.
+Never infer callers from DOM parents or cache by the shared native ID.
+Set `defaultSource: "nearest-caller"` on a manual mount to start at the first valid caller.
+
+### Check what the agent receives
+
+**Note source** lists the definition and available callers. **Save note** records only
+the chosen location for this note. **Copy for AI** includes that target, the original
+element and route, and the comment. The full chain stays in the picker. For example,
+selecting the page for the nested instance produces this excerpt.
+
+```text
+- Source: src/ConsoleOverrides.tsx:7:7
+- Component: ConsoleOverrides (react)
+- Scope: Edit this call site. Keep other uses of the shared component unchanged.
 ```
 
-- Resolve the clicked Element on each selection. Two elements can share a native ID.
-  Follow component owners, including wrappers with no DOM node. Do not infer callers from
-  DOM parents, cache them by ID or change the manifest.
-- Return an array or Promise of call sites ordered nearest first. Each entry needs a
-  project-relative file, one-based line and column, and the component containing the JSX
-  call. Map generated positions to original source. Keep different columns on the same line.
-- Compozer adds the definition first. Omit `defaultSource` to select it initially. Prefer
-  `"nearest-caller"` when the workflow targets one usage. Return an empty array when unknown.
-  See the [React 18 and Rspack example](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+The scope line appears only for a call site. Previously saved notes keep their original
+targets. To target a different usage, inspect that instance and save a new note.
 
 ## 4. Verify and report
 
@@ -97,7 +124,7 @@ const dispose = mountCompozer({
 2. Choose Inspect, hover and click a native element. Match its displayed file, line and
    column against the original JSX. Check the v1 manifest at the Vite base plus
    `__compozer/manifest` if the source is missing.
-3. With a resolver, inspect two uses of a shared component, one through a wrapper. Type a draft,
+3. For call-site selection, inspect two uses of a shared component, one through a wrapper. Type a draft,
    switch **Note source** and check that the highlight and draft stay in place. Save separate
    notes. Confirm the chosen file, line, column and component for each note, with the original
    element and route. Check that the prompt limits edits to the selected call site and that
@@ -105,7 +132,7 @@ const dispose = mountCompozer({
    allows saving a note on the definition.
 4. In a clean browser context, save a test note. Open Notes and check the prompt preview.
    Verify Copy for AI in an isolated clipboard when available. Check that copying leaves
-   the note pending and does not post feedback. In 0.2.0, **Submit** is hidden and the feedback
+   the note pending and does not post feedback. **Submit** stays hidden and the feedback
    API remains available. Never send or clear user notes.
 5. Run the app's own build and relevant checks. Confirm the production HTML and client
    scripts contain no injected inspector, `data-compozer-id` or Compozer development URLs.

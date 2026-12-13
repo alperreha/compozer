@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { mountCompozer, type CompozerOverlayOptions, type SourceLocation } from "../src/standalone";
+import { trackReactCallSite } from "../src/react-owners";
 
 const definition = {
   id: "shared",
@@ -17,7 +18,10 @@ let dispose: () => void;
 async function setup(options: CompozerOverlayOptions = {}) {
   document.body.innerHTML =
     '<div id="a" data-compozer-id="shared">A</div><div id="b" data-compozer-id="shared">B</div>';
-  const fetch = vi.fn(async () => Response.json({ version: 1, entries: { shared: definition } }));
+  const fetch = vi.fn(async () => Response.json({
+    version: 1,
+    entries: { shared: definition, page: { ...caller, framework: "react", id: "page" } },
+  }));
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("CSS", { escape: (id: string) => id });
   dispose = mountCompozer({ initiallyActive: true, storageKey: key, ...options });
@@ -41,6 +45,25 @@ afterEach(() => {
   document.body.replaceChildren();
   localStorage.removeItem(key);
   vi.unstubAllGlobals();
+});
+
+it("automatically resolves React owners when no custom callback is provided", async () => {
+  const { a, picker, notes, save } = await setup({ defaultSource: "nearest-caller" });
+  const { props } = trackReactCallSite({ props: {} }, "page");
+  Object.assign(a, { __reactFiber$test: { _debugOwner: { memoizedProps: props } } });
+  a.click();
+  expect(picker.selectedIndex).toBe(1);
+  save();
+  expect(notes()[0]).toMatchObject({ source: caller, sourceKind: "call-site" });
+});
+
+it("respects a custom resolver even when it intentionally returns no callers", async () => {
+  const { a, picker } = await setup({ resolveSourceChain: () => [] });
+  const { props } = trackReactCallSite({ props: {} }, "page");
+  Object.assign(a, { __reactFiber$test: { _debugOwner: { memoizedProps: props } } });
+  a.click();
+  await Promise.resolve();
+  expect(picker.options).toHaveLength(0);
 });
 
 it("resolves on click per instance, copies metadata and keeps distinct columns", async () => {

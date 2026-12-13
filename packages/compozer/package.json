@@ -1,6 +1,6 @@
 {
   "name": "@alperreha/compozer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-agnostic source-aware visual feedback for Vite applications",
   "type": "module",
   "types": "./dist/standalone.d.ts",
@@ -39,6 +39,10 @@
     "./react": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./react-owners": {
+      "types": "./dist/react-owners.d.ts",
+      "import": "./dist/react-owners.js"
     },
     "./compiler": {
       "types": "./dist/compiler.d.ts",

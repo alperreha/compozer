@@ -40,6 +40,8 @@ export interface CompozerViteOptions {
   shortcut?: string;
   /** JSX owner recorded in the source manifest. Auto-detected from Vite plugins by default. */
   framework?: "auto" | CompozerFramework;
+  /** Record component calls in the React JSX transform. Defaults to true in development. */
+  reactCallSites?: boolean;
   /** First matching adapter wins. The built-in JSX adapter runs last. */
   compilerAdapters?: readonly CompilerAdapter[];
   /** Optional server-to-server bridge to a local editor/agent adapter. */
@@ -278,7 +280,9 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
       const file = id.split("?", 1)[0];
       const adapter = adapters.find((candidate) => candidate.supports(file));
       if (!adapter) return null;
-      const result = await transformWithAdapter(adapter, code, { id: file, root, framework });
+      const result = await transformWithAdapter(adapter, code, {
+        id: file, root, framework, reactCallSites: options.reactCallSites,
+      });
       if (!result) {
         modules.delete(file);
         return null;

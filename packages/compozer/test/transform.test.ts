@@ -46,6 +46,37 @@ export function TwitterCard() {
     });
 
     expect(result?.code.match(/data-compozer-id/g)).toHaveLength(1);
+    expect(result?.code).toContain("<TwitterCard />");
+    expect(result?.code).not.toContain("src/App.jsx");
+    expect(result?.manifest).toHaveLength(2);
+    expect(result?.manifest[0]).toMatchObject({
+      component: "App", line: 1, column: source.indexOf("<TwitterCard") + 1,
+    });
+  });
+
+  it("tracks nested React calls, preserving props and original columns before JSX compilation", async () => {
+    const source = 'function Page() { return <UI.Row><_Icon /><Card key="a" /><Card key="b" /></UI.Row> }';
+    const result = await transformJsxSource(source, {
+      id: "/app/Page.tsx", root: "/app", framework: "react",
+    });
+    expect(result?.code).not.toContain("data-compozer-id");
+    expect(result?.code.match(/compozer\/react-owners/g)).toHaveLength(1);
+    expect(result?.manifest).toHaveLength(4);
+    for (const tag of ["<UI.Row", "<_Icon", '<Card key="a"', '<Card key="b"']) {
+      const location = result!.manifest.find((site) => site.column === source.indexOf(tag) + 1);
+      expect(location).toMatchObject({ component: "Page", file: "Page.tsx", line: 1 });
+      expect(result?.code).toContain(location!.id);
+    }
+    await expect(transformAsync(result!.code, {
+      babelrc: false, configFile: false, parserOpts: { plugins: ["jsx"] },
+    })).resolves.toBeTruthy();
+  });
+
+  it.each(["solid", "jsx", "react"])("keeps %s definition-only transforms free of React helpers", async (framework) => {
+    const result = await transformJsxSource("const App = () => <main><Box /></main>", {
+      id: "/app/Page.tsx", root: "/app", framework, reactCallSites: framework !== "react",
+    });
+    expect(result?.code).not.toContain("react-owners");
     expect(result?.manifest).toHaveLength(1);
   });
 

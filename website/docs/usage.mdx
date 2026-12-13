@@ -26,9 +26,12 @@ Press <kbd>Escape</kbd> once to cancel a locked selection. Press it again to lea
 
 ## Choose a component call site
 
+React 18 and 19 development builds can show **Note source** automatically in Compozer 0.3.0.
+Keep `[compozer(), react()]` and restart Vite after upgrading. No resolver or manual mount
+is required. For help upgrading, copy the [agent request](./agent-setup.mdx#enable-call-sites-in-an-existing-app).
+
 Suppose a page renders a shared `TBPFlex` directly and again inside `Section`. Both instances
-can have the same native source ID. With an owner resolver, selecting the second instance
-can offer these targets.
+can have the same native source ID. Selecting the second instance can offer these targets.
 
 | Note source | Component | Edit here to change |
 | --- | --- | --- |
@@ -40,13 +43,19 @@ Choose the page call site to limit a change to that page. Switching preserves yo
 highlight. Each note keeps its own selection, even after reloading. A repeated list rendered
 from one JSX expression can still share a call site.
 
-### Provide owner metadata
+### How React discovery works
 
-Compozer 0.2.0 introduced `resolveSourceChain`. If you use 0.1.x, upgrade the existing
-dependency to `@alperreha/compozer@^0.2.0` and restart the dev server. The v1 manifest stays
-the same. To enable the picker, register locations by **Element** or use framework development
-metadata. Supply the component that contains each JSX call, nearest first. Include only
-project-relative paths with one-based lines and columns.
+The compiler records JSX calls inside functions before React transforms the code. The
+inspector follows React DOM development owner links and matches each call to its original
+file, line and column. This also works with the React wrapper and standalone mount.
+Missing metadata leaves the definition available. Set `reactCallSites: false` in the
+Vite plugin or compiler to disable tracking.
+
+### Provide custom owner metadata
+
+For other frameworks or custom owner data, pass `resolveSourceChain` to the browser mount.
+It overrides React discovery. Supply the component that contains each JSX call, nearest
+first. Include only project-relative paths with one-based lines and columns.
 
 ```ts
 import { mountCompozer, type SourceLocation } from "@alperreha/compozer/standalone";
@@ -64,11 +73,23 @@ is always first and selected by default. Set `defaultSource: "nearest-caller"` t
 first valid caller. The definition stays usable while waiting. Missing, empty or failed
 resolvers leave the original source available. Results for a cancelled selection are ignored.
 
-For Vite, disable automatic mounting with `compozer({ autoMount: false })` and mount once in
+For a custom Vite resolver, disable automatic mounting with `compozer({ autoMount: false })` and mount once in
 the development entry. The React wrapper and `autoMountCompozer` accept the same options.
 For an existing Nx/Rspack setup, extend the standalone mount and keep the compiler and manifest.
 See the [React example](https://github.com/alperreha/compozer/blob/main/examples/react-vite/src/CallSites.tsx)
-and the [React 18 development resolver](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+and the [React 18 Rspack guide](https://github.com/alperreha/compozer/tree/main/examples/react18-rspack).
+
+### Verify the picker
+
+From a Compozer checkout, run `pnpm install`, `pnpm build` and `pnpm dev:react`. Open
+[the React example](http://localhost:5173), click **Inspect** and select **Via Section**.
+Type a draft and switch from **TBPFlex** to **Section** and then **CallSites**.
+Save the note and check the preview in **Notes**. You should see `CallSites` as the
+component and `Via Section` as the visible text. The example uses automatic discovery.
+
+If the picker is missing, check that React is running in development mode and the
+compiler instruments the page and its wrappers. A custom callback returning an empty
+array suppresses automatic discovery. Check any custom positions against the original JSX.
 
 ## Copy for AI
 
@@ -77,8 +98,9 @@ Markdown into Copilot Chat or any other agent conversation with access to your p
 
 Open **Notes** to choose a subset and check the prompt preview. New pending notes are selected
 by default. Submitted notes stay available for manual selection. Each comment travels with the
-element it describes. The selected location is the edit target. The original DOM snapshot and
-route provide context. Copying leaves your notes unchanged and makes no submission request.
+element it describes. Each note includes one edit target. The rest of the ownership chain
+stays in the picker. Choosing a call site adds the scope instruction shown below. The original
+DOM snapshot and route provide context. Copying leaves your notes unchanged and makes no submission request.
 
 ```markdown title="Example excerpt"
 ## Note cz_001

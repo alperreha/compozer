@@ -15,7 +15,7 @@ MCP server, API key or running AI client.
 
 | Project | How to connect | Source mapping |
 | --- | --- | --- |
-| React + Vite | `[compozer(), react()]` | Native tags in JSX and TSX |
+| React + Vite | `[compozer(), react()]` | Native tags and automatic React 18/19 development call sites |
 | Solid + Vite | `[compozer(), solid()]` | Native tags in JSX and TSX |
 | Generic JSX + Vite | `compozer({ framework: "jsx" })` | Requires a JSX factory that preserves data attributes |
 | Other template languages | Supply a compiler adapter | No built-in Vue SFC, Svelte or static HTML transform |
@@ -26,10 +26,11 @@ A **compiler adapter** marks source elements. The optional **editor adapter** fo
 feedback to a local receiver. A chat application needs neither an extension nor access to
 the local server to receive text you paste.
 
-An optional browser [source resolver](./usage.mdx#choose-a-component-call-site) supplies
-component call sites per rendered instance. This works with the v1 manifest and standalone
-runtime, including custom Nx/Rspack integrations. The automatic Vite mount provides native
-definitions. Pass the resolver to a manual browser mount to enable the picker.
+The React transform records [component call sites](./usage.mdx#choose-a-component-call-site)
+in the v1 manifest. React DOM development metadata connects an instance to these entries.
+The Vite mount handles this automatically. Existing Nx/Rspack integrations should retain all
+entries and resolve the generated `@alperreha/compozer/react-owners` import. A manual
+`resolveSourceChain` callback takes precedence and works with other frameworks too.
 
 ## From a source tag to a note
 

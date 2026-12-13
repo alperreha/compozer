@@ -112,8 +112,9 @@ that element's open Shadow Root.
 
 1. Choose **Inspect**, hover over a native button and click it. Compare the reported
    source file, line and column to the original JSX.
-2. If the app supplies [component owners](./usage.mdx#choose-a-component-call-site), check
-   **Note source** and choose a call site. Otherwise the native definition is used.
+2. In a React 18 or 19 development build, select a shared component and choose a
+   [call site](./usage.mdx#choose-a-component-call-site) in **Note source**. Version 0.3.0
+   discovers React callers automatically. The native definition remains available.
 3. Choose **Save note**, then **Copy for AI**. Paste into an editor and check the comment,
    route, selector and component. No submit step is needed.
 4. Run your existing production build. The inspector and `data-compozer-id` attributes

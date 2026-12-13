@@ -47,20 +47,61 @@ function hasAttribute(attributes: t.JSXAttribute[], name: string): boolean {
 function sourceLocationPlugin({
   file,
   framework = "jsx",
+  reactCallSites = true,
   registerSource,
 }: TransformContext): PluginObj {
   const fallback = fallbackComponentName(file);
+  let tracker: t.Identifier | undefined;
 
   return {
     name: "rehash-compozer-source-location",
     visitor: {
+      Program: {
+        exit(program) {
+          if (!tracker) return;
+          program.unshiftContainer(
+            "body",
+            t.importDeclaration(
+              [t.importSpecifier(tracker, t.identifier("trackReactCallSite"))],
+              t.stringLiteral("@alperreha/compozer/react-owners"),
+            ),
+          );
+        },
+      },
+      JSXElement: {
+        exit(element) {
+          if (framework !== "react" || !reactCallSites) return;
+          const { name, loc } = element.node.openingElement;
+          if (!loc || !element.getFunctionParent()) return;
+          const componentTag = t.isJSXMemberExpression(name) ||
+            (t.isJSXIdentifier(name) && !t.react.isCompatTag(name.name));
+          if (!componentTag) return;
+
+          const id = registerSource({
+            line: loc.start.line,
+            column: loc.start.column + 1,
+            component: componentNameFor(element, fallback),
+            framework,
+          });
+          tracker ??= element.scope.getProgramParent().generateUidIdentifier("trackReactCallSite");
+          // Track the JSX result, leaving props, refs, keys and the React tree intact.
+          const call = t.callExpression(t.cloneNode(tracker), [element.node, t.stringLiteral(id)]);
+          const parent = element.parentPath;
+          const child = parent.isJSXElement() || parent.isJSXFragment() || parent.isJSXAttribute();
+          element.replaceWith(child ? t.jsxExpressionContainer(call) : call);
+          element.skip();
+        },
+      },
       JSXOpeningElement(openingPath: any) {
         const node = openingPath.node as t.JSXOpeningElement;
         if (!t.isJSXIdentifier(node.name)) return;
 
         const tagName = node.name.name;
         // Only intrinsic elements are guaranteed to reach the browser DOM.
-        if (tagName[0] !== tagName[0]?.toLowerCase()) return;
+        const native = framework === "react"
+          ? t.react.isCompatTag(tagName)
+          : tagName[0] === tagName[0]?.toLowerCase();
+        if (!native) return;
         if (!node.loc) return;
 
         const attributes = node.attributes.filter(t.isJSXAttribute);

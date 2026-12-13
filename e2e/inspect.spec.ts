@@ -22,7 +22,7 @@ for (const { framework, port, button, file, component } of examples) {
     expect(files).toContain("index.html");
     for (const file of files) {
       expect(readFileSync(`${dist}/${file}`, "utf8")).not.toMatch(
-        /data-compozer-id|__compozer|rehash-compozer/,
+        /data-compozer-id|__compozer|rehash-compozer|trackReactCallSite|compozer\/react-owners/,
       );
     }
   });
@@ -202,20 +202,22 @@ test("React owners select a per-note edit target and keep the clicked element as
   const draft = host.getByRole("textbox", { name: "Feedback" });
   const save = host.getByRole("button", { name: "Save note" });
   const file = "src/CallSites.tsx";
-  const lines = readFileSync("examples/react-vite/" + file, "utf8").split("\n");
-  const location = (tag: string) => {
+  const location = (tag: string, path = file) => {
+    const lines = readFileSync("examples/react-vite/" + path, "utf8").split("\n");
     const line = lines.findIndex((text) => text.includes(tag));
     expect(line).toBeGreaterThanOrEqual(0);
-    return `${file}:${line + 1}:${lines[line].indexOf(tag) + 1}`;
+    return `${path}:${line + 1}:${lines[line].indexOf(tag) + 1}`;
   };
   const first = location('<TBPFlex label="Direct"');
   const wrapper = location('<TBPFlex label="Via Section"');
-  const outer = location("<Section caller=");
+  const outer = location("<Section />");
+  const pageOwner = location("<CallSites />", "src/App.tsx");
   await host.getByText("Inspect", { exact: true }).click();
   await direct.click();
   await expect(picker.locator("option")).toHaveText([
-    "Definition · TBPFlex · " + location("<div ref="),
+    "Definition · TBPFlex · " + location('<div className="shared-flex"'),
     "Call site · CallSites · " + first,
+    "Call site · App · " + pageOwner,
   ]);
   await picker.selectOption("1");
   await draft.fill("Align the direct instance");
@@ -223,9 +225,10 @@ test("React owners select a per-note edit target and keep the clicked element as
   await nested.click();
   await expect(picker).toHaveValue("0");
   await expect(picker.locator("option")).toHaveText([
-    "Definition · TBPFlex · " + location("<div ref="),
+    "Definition · TBPFlex · " + location('<div className="shared-flex"'),
     "Call site · Section · " + wrapper,
     "Call site · CallSites · " + outer,
+    "Call site · App · " + pageOwner,
   ]);
   await draft.fill("Only change this section");
   const highlight = host.locator("#highlight");

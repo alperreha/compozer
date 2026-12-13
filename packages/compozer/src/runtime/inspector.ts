@@ -5,6 +5,7 @@ import type {
   SourceManifest,
 } from "../types";
 import { shortcutLabel, shortcutMatches } from "./dom";
+import { resolveReactSourceChain } from "../react-owners";
 import { sourceChoices } from "./sources";
 import type { Target, View } from "./view";
 
@@ -109,11 +110,13 @@ export function createInspector(
     }
     current = { element, source };
     view.display(current, select);
-    if (!select || !resolveSourceChain) return;
+    if (!select || (!resolveSourceChain && source.framework !== "react")) return;
 
     // The definition is immediately usable even while a host resolver is pending.
     try {
-      const callers = await resolveSourceChain(element, { ...source });
+      const callers = resolveSourceChain
+        ? await resolveSourceChain(element, { ...source })
+        : resolveReactSourceChain(element, entries);
       if (signal.aborted || token !== revision || !locked) return;
       if (!element.isConnected || element.getAttribute(attribute) !== id) return;
       choices = sourceChoices(source, callers);

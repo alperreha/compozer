@@ -18,6 +18,7 @@ export function CompozerOverlay({
 }: CompozerOverlayOptions) {
   // An inline resolver can change on every render. Keep the inspector and draft mounted.
   const resolver = useRef(resolveSourceChain);
+  const customResolver = !!resolveSourceChain;
   useEffect(() => {
     resolver.current = resolveSourceChain;
   }, [resolveSourceChain]);
@@ -32,7 +33,9 @@ export function CompozerOverlay({
         storageKey,
         shortcut,
         initiallyActive,
-        resolveSourceChain: (element, source) => resolver.current?.(element, source) ?? [],
+        resolveSourceChain: customResolver
+          ? (element, source) => resolver.current?.(element, source) ?? []
+          : undefined,
         defaultSource,
       }),
     [
@@ -43,6 +46,7 @@ export function CompozerOverlay({
       storageKey,
       shortcut,
       initiallyActive,
+      customResolver,
       defaultSource,
     ],
   );

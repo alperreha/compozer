@@ -38,9 +38,20 @@ fields so the protocol can grow without breaking version 1 readers.
 
 ## Per-instance call sites
 
-The v1 manifest describes native definitions. Multiple rendered instances may share an ID.
-An integration can provide a browser callback in `CompozerOverlayOptions` to resolve the
-component ownership chain on selection.
+Multiple rendered instances can share a native ID. Since 0.3.0 the React transform also
+registers JSX component calls inside functions in the v1 manifest. Keep entries for
+modules that only call other components. Only native element IDs appear in the DOM.
+
+The development compiler wraps component JSX with a helper from
+`@alperreha/compozer/react-owners`. It associates the original props object with an
+opaque call ID in a weak map and returns the same React element. It adds no component
+props or wrapper nodes. On selection, the inspector follows React DOM development owner
+links and looks up each recorded ID in the manifest. This avoids using generated line
+numbers. Missing links or unknown IDs can shorten the available chain. To skip call
+tracking, set `reactCallSites: false` in Vite or the compiler.
+
+An optional browser callback in `CompozerOverlayOptions` takes precedence over automatic
+discovery. This also lets other frameworks provide their own ownership chain.
 
 ```ts
 resolveSourceChain?: (

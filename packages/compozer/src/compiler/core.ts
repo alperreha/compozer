@@ -10,6 +10,8 @@ export interface TransformSourceOptions {
   id: string;
   root: string;
   framework?: CompozerFramework;
+  /** Track React JSX call sites in development. Defaults to true for React. */
+  reactCallSites?: boolean;
 }
 
 export interface TransformSourceResult {

@@ -28,7 +28,7 @@ dedicated port and browser storage. Stop any process already using that port bef
 5. Choose **Notes** to preview a selection. Click **Copy for AI** and paste the prompt into a chat.
 6. Confirm that **Submit** stays hidden and copying leaves the note available in **Notes**.
 
-Solid uses automatic injection. React and generic JSX manually mount the inspector in
+React and Solid use automatic injection. Generic JSX mounts the inspector manually in
 development with `autoMount: false`. All three use the same standalone runtime.
 
 ### React call sites
@@ -36,9 +36,10 @@ development with `autoMount: false`. All three use the same standalone runtime.
 Select **Direct** and **Via Section** in turn. Both are rendered by the same native div.
 For the second instance, type a draft and change **Note source** from TBPFlex to Section
 and then CallSites. The highlight and draft should stay in place. Save and compare both
-notes in the prompt preview. The [fixture](./react-vite/src/CallSites.tsx) supplies explicit
-owner positions checked against the JSX by Playwright. An existing React 18 development
-integration can use the [Rspack resolver example](./react18-rspack/) for live owner data.
+notes in the prompt preview. The [fixture](./react-vite/src/CallSites.tsx) uses ordinary
+React components. Playwright checks automatically discovered callers against the JSX,
+including the outer call in `App.tsx`. See the [Rspack guide](./react18-rspack/) for an
+existing React 18 development integration.
 
 Use `pnpm build:examples` to build the package and all examples. After installing Chromium with
 `pnpm exec playwright install chromium`, run `pnpm test:browser` to check selection and feedback
