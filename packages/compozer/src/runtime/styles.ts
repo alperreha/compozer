@@ -124,4 +124,24 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 90px; marg
 #actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: end; }
 #open { background: var(--raised); margin-right: auto; }
 #toast { bottom: 80px; left: 50%; transform: translateX(-50%); padding: 10px 14px; border-radius: 10px; }
+
+#tabs { display: flex; gap: 4px; background: var(--input); border-radius: 10px; padding: 4px; margin-top: 12px; }
+#tabs button { flex: 1; padding: 6px; color: var(--muted); }
+#tabs [aria-selected=true] { color: var(--link); background: var(--raised); }
+#markup { display: block; margin: 10px 0; color: var(--link); font-size: 12px; max-height: 52px; overflow: auto; }
+#spacing fieldset { border: 0; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+#spacing legend { padding: 0; font-weight: 650; margin-bottom: 5px; }
+#spacing label { min-width: 0; color: var(--muted); font-size: 11px; }
+#spacing input { width: 100%; color: var(--text); background: var(--input); font: 13px ui-monospace, monospace; border: 1px solid var(--outline); border-radius: 7px 7px 0 0; padding: 6px; margin-top: 3px; appearance: textfield; }
+#spacing input::-webkit-inner-spin-button { appearance: none; }
+#spacing span { display: flex; gap: 1px; overflow: hidden; border-radius: 0 0 7px 7px; }
+#spacing button { flex: 1; padding: 1px; font-size: 16px; border-radius: 0; background: var(--raised); }
+#spacing button:hover { color: white; background: #2563eb; }
+#spacing small { display: block; min-height: 16px; visibility: hidden; text-decoration: line-through; font-size: 11px; }
+#spacing .modified small { visibility: visible; }
+#spacing .modified input { border-color: #60a5fa; color: var(--link); }
+#spacing input:invalid { border-color: #f43f5e; }
+#summary { display: flex; align-items: center; justify-content: space-between; color: var(--link); }
+#editor-pane > small { display: block; color: var(--muted); margin-bottom: 12px; }
+#download { color: var(--link); }
 `;

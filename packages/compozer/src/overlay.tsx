@@ -13,6 +13,7 @@ export function CompozerOverlay({
   storageKey,
   shortcut,
   initiallyActive,
+  styleEditor,
   resolveSourceChain,
   defaultSource,
 }: CompozerOverlayOptions) {
@@ -33,6 +34,7 @@ export function CompozerOverlay({
         storageKey,
         shortcut,
         initiallyActive,
+        styleEditor,
         resolveSourceChain: customResolver
           ? (element, source) => resolver.current?.(element, source) ?? []
           : undefined,
@@ -46,6 +48,7 @@ export function CompozerOverlay({
       storageKey,
       shortcut,
       initiallyActive,
+      styleEditor,
       customResolver,
       defaultSource,
     ],

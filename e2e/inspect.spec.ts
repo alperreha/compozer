@@ -324,3 +324,50 @@ test("drag the toolbar away from a target and change the inspector theme", async
     return rect.x + rect.width;
   }).toBeLessThanOrEqual(340);
 });
+
+test("preview spacing, undo, and export the approved delta with the selected caller", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("http://localhost:5300/cart?private=1");
+  const host = page.locator("rehash-compozer");
+  const target = page.getByText("Via Section", { exact: true });
+  const original = "padding: 8px !important; color: red;";
+  await target.evaluate((element, css) => element.setAttribute("style", css), original);
+  const editor = host.getByRole("tab", { name: "Editor" });
+  const feedback = host.getByRole("tab", { name: "Feedback" });
+  await host.getByText("Inspect", { exact: true }).click();
+  await target.click();
+  await editor.click();
+  const increase = host.getByRole("button", { name: "Increase padding-left" });
+  await increase.click();
+  await expect(target).toHaveCSS("padding-left", "9px");
+  await host.getByText("Reset", { exact: true }).click();
+  await expect(target).toHaveAttribute("style", original);
+  await increase.click();
+  await page.keyboard.press("Escape");
+  await expect(target).toHaveAttribute("style", original);
+  await target.click();
+  const draft = host.locator("#panel textarea");
+  await draft.fill("Align this section");
+  await editor.click();
+  await host.getByLabel("padding-left", { exact: true }).fill("20");
+  await expect(target).toHaveCSS("padding-left", "20px");
+  await host.getByLabel("margin-top", { exact: true }).fill("-3");
+  await expect(target).toHaveCSS("margin-top", "-3px");
+  await host.getByLabel("Note source").selectOption("2");
+  await feedback.click();
+  await expect(host.locator("#panel textarea")).toHaveValue("Align this section");
+  await host.getByRole("button", { name: "Save changes" }).click();
+  await expect(target).toHaveAttribute("style", original);
+  await page.reload();
+  await host.getByRole("button", { name: "Notes 1" }).click();
+  const download = page.waitForEvent("download");
+  await host.getByText("Download JSON").click();
+  const records = JSON.parse(readFileSync(await (await download).path(), "utf8"));
+  expect(records[0]).toMatchObject({ source: { component: "CallSites" }, sourceKind: "call-site", route: "/cart" });
+  expect(records[0].styleChanges).toEqual({
+    "padding-left": { before: "8px", after: "20px" },
+    "margin-top": { before: "0px", after: "-3px" },
+  });
+  await host.getByText("Copy for AI", { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(JSON.stringify(records[0].styleChanges, null, 2));
+});

@@ -39,6 +39,14 @@ export function formatPrompt(notes: CompozerFeedback[], project?: string): strin
       `- Selector: ${JSON.stringify(element.selector)}`,
       `- Visible text: ${JSON.stringify(element.text)}`,
       "",
+      ...(note.styleChanges ? [
+        "User-approved spacing changes (CSS pixels). Apply these at the selected source using the project's styling conventions.",
+        "",
+        "```json",
+        JSON.stringify(note.styleChanges, null, 2),
+        "```",
+        "",
+      ] : []),
       "Requested change",
       "",
       ...note.message.split(/\r?\n/).map((line) => `> ${line}`),
@@ -51,7 +59,24 @@ export function createNotePicker(view: View, project?: string) {
   const selected = new Set<string>();
   let saved: CompozerFeedback[] = [];
 
+  const download = document.createElement("button");
+  download.id = "download";
+  download.textContent = "Download JSON";
+  view.notes.append(download);
+  const pickedChanges = () => saved.filter((note) => selected.has(note.id) && note.styleChanges);
+  download.onclick = () => {
+    const data = pickedChanges().map(({ id, source, sourceKind, element, page, message, styleChanges }) => ({
+      id, source, sourceKind, element, route: route(page.url), message, styleChanges,
+    }));
+    const link = document.createElement("a");
+    link.download = "compozer-changes.json";
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+
   function updateSelection() {
+    download.hidden = !pickedChanges().length;
     const picked = saved.filter((item) => selected.has(item.id));
     view.copy.disabled = picked.length === 0;
     view.copy.title = `Copy ${picked.length} selected note(s) to the clipboard`;

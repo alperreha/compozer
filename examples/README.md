@@ -44,3 +44,24 @@ existing React 18 development integration.
 Use `pnpm build:examples` to build the package and all examples. After installing Chromium with
 `pnpm exec playwright install chromium`, run `pnpm test:browser` to check selection and feedback
 on separate ports. The tests intercept feedback and editor requests.
+
+### Experimental spacing editor
+
+On the `codex/live-css-editor` branch, React enables `compozer({ styleEditor: true })`.
+The option defaults to off. For a manual mount, pass it to `mountCompozer` or
+`CompozerOverlay` instead. Keep the compiler enabled.
+
+1. Inspect **Via Section**. Enter an optional comment in **Feedback** and select
+   **CallSites** in **Note source** to limit the edit to this usage.
+2. Switch to **Editor**. The opening tag shows a subset of attributes. Adjust margin
+   or padding in pixels with the inputs, plus/minus buttons or arrow keys. Shift +
+   arrow steps by ten. Crossed-out values show the original computed spacing.
+3. **Reset** reverts the preview. **Cancel** or Escape discards the draft too.
+   **Save changes** approves the diff, restores the page and stores a local note.
+   The preview does not edit project files.
+4. Open **Notes**, select the saved note and use **Download JSON** or **Copy for AI**.
+   The download includes only selected notes with style changes. Review selectors,
+   visible text and routes before sharing.
+
+The editor captures browser-resolved values when it opens. Check responsive rules,
+design tokens and relative units in the source before implementing the requested spacing.

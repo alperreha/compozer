@@ -28,6 +28,8 @@ export type FeedbackStatus = "pending" | "submitting" | "submitted" | "error";
 export interface CompozerFeedback {
   id: string;
   message: string;
+  /** User-approved preview values, in computed CSS pixels. */
+  styleChanges?: Record<string, { before: string; after: string }>;
   source: SourceLocation;
   /** Present when the user had a choice of edit targets. */
   sourceKind?: "definition" | "call-site";
@@ -61,6 +63,8 @@ export interface CompozerOverlayOptions {
   /** Use "mod" to accept either Command or Ctrl. */
   shortcut?: string;
   initiallyActive?: boolean;
+  /** Enable the experimental live spacing editor. */
+  styleEditor?: boolean;
   /** Override automatic React discovery or supply another framework's callers, nearest first. */
   resolveSourceChain?: (
     element: Element,

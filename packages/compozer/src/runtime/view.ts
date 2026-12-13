@@ -1,3 +1,4 @@
+import { setupEditor } from "./editor";
 import { styles } from "./styles";
 import { setupToolbar } from "./toolbar";
 import type { SourceLocation, SourceManifestEntry } from "../types";
@@ -7,7 +8,7 @@ export interface Target {
   source: SourceManifestEntry;
 }
 
-export function createView() {
+export function createView(styleEditor = false) {
   const host = document.createElement("rehash-compozer");
   host.lang = "en";
   host.dir = "ltr";
@@ -100,6 +101,12 @@ export function createView() {
     const tipTop = Math.max(4, top - tip.offsetHeight - 4);
     tip.style.top = `${tipTop}px`;
     if (panel.hidden) return;
+    if (editor?.visible()) {
+      const x = left + width / 2 > innerWidth / 2 ? 12 : innerWidth - panel.offsetWidth - 12;
+      panel.style.left = x + "px";
+      panel.style.top = "12px";
+      return;
+    }
     const y =
       bottom + panel.offsetHeight + 24 <= innerHeight ? bottom + 12 : tipTop - panel.offsetHeight - 8;
     panel.style.top = `${Math.max(12, Math.min(y, innerHeight - panel.offsetHeight - 12))}px`;
@@ -128,6 +135,7 @@ export function createView() {
   }
 
   function display(target: Target | null, locked = false) {
+    editor?.select(locked ? target?.element : undefined);
     highlight.hidden = tip.hidden = !target;
     panel.hidden = !locked;
     review.hidden = button("copy").hidden = locked;
@@ -144,6 +152,7 @@ export function createView() {
     }
   }
 
+  const editor = styleEditor ? setupEditor(panel, draft, position) : undefined;
   const review = button("review");
   const notes = shadow.getElementById("notes")!;
   const toolbar = setupToolbar(shadow, closeNotes);
@@ -167,6 +176,7 @@ export function createView() {
 
   return {
     host,
+    editor,
     panel,
     draft,
     display,
@@ -190,6 +200,7 @@ export function createView() {
     list: shadow.getElementById("list")!,
     preview: shadow.querySelector<HTMLTextAreaElement>("#preview")!,
     destroy() {
+      editor?.select();
       toolbar.destroy();
       window.clearTimeout(timer);
       host.remove();

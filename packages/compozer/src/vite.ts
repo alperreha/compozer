@@ -32,6 +32,7 @@ export interface CompozerViteOptions {
   enabled?: boolean;
   /** Automatically mounts the overlay from index.html. */
   autoMount?: boolean;
+  styleEditor?: boolean;
   /** File path relative to the Vite root. */
   outputFile?: string;
   /** Project label stored with submitted feedback. */
@@ -263,6 +264,7 @@ export function compozer(options: CompozerViteOptions = {}): Plugin {
           `const unmount = mountCompozer(${JSON.stringify({
             project,
             shortcut: options.shortcut,
+            styleEditor: options.styleEditor,
             endpoint: `${base}__compozer/feedback`,
             openEndpoint: `${base}__compozer/open`,
             manifestEndpoint: `${base}__compozer/manifest`,
