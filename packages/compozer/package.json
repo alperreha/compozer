@@ -1,12 +1,19 @@
 {
   "name": "@alperreha/compozer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-agnostic source-aware visual feedback for Vite applications",
   "type": "module",
   "types": "./dist/standalone.d.ts",
   "module": "./dist/standalone.js",
   "sideEffects": false,
-  "files": ["dist", "README.md", "INSTRUCTIONS.md", "PROTOCOL.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "INSTRUCTIONS.md",
+    "PROTOCOL.md",
+    "LICENSE"
+  ],
   "homepage": "https://compozer.yazgan.xyz/",
   "repository": {
     "type": "git",
@@ -51,7 +58,15 @@
     "prepack": "pnpm build",
     "prepublishOnly": "pnpm test && pnpm typecheck"
   },
-  "keywords": ["react", "solid", "vite", "visual-feedback", "source-location", "shadow-dom", "ai"],
+  "keywords": [
+    "react",
+    "solid",
+    "vite",
+    "visual-feedback",
+    "source-location",
+    "shadow-dom",
+    "ai"
+  ],
   "license": "MIT",
   "author": "Alper Reha Yazgan",
   "engines": {
@@ -62,8 +77,12 @@
     "vite": ">=5.0.0"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true },
-    "vite": { "optional": true }
+    "react": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@babel/core": "^7.28.0"
