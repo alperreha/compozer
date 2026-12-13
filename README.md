@@ -9,9 +9,9 @@ Select an element in a running app, find the file and line that rendered it, and
 for a developer or coding agent. Compozer supports React, Solid and generic JSX on Vite.
 The inspector uses native browser APIs and renders its controls inside a Shadow Root.
 
-[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](./website/static/demo/compozer.gif)](https://compozer.yazgan.xyz/demo/compozer.mp4)
+[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](./website/static/demo/compozer.gif)](https://compozer.yazgan.xyz/demo/compozer.mp4?v=63f0b07)
 
-[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4)
+[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4?v=63f0b07)
 
 ## Try it locally
 

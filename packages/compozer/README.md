@@ -7,9 +7,9 @@
 Select elements in an existing React or Solid app on Vite and copy source-aware feedback into
 Copilot Chat or another AI assistant.
 
-[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](https://compozer.yazgan.xyz/demo/compozer.gif)](https://compozer.yazgan.xyz/demo/compozer.mp4)
+[![Inspect a tweet, save a note, and paste the source and requested change into an AI chat](https://compozer.yazgan.xyz/demo/compozer.gif?v=63f0b07)](https://compozer.yazgan.xyz/demo/compozer.mp4?v=63f0b07)
 
-[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4)
+[Watch the 10-second demo with sound](https://compozer.yazgan.xyz/demo/compozer.mp4?v=63f0b07)
 
 ## Install in an existing app
 
