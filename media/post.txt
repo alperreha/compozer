@@ -1,0 +1,8 @@
+Compozer — UI feedback for AI agents
+
+“Move this a little to the right.”
+
+Click an element, add a note, and paste it into chat with the exact file, line, and component.
+
+https://compozer.yazgan.xyz/
+https://www.npmjs.com/package/@alperreha/compozer

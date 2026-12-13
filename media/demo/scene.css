@@ -1,0 +1,76 @@
+@font-face {font-family: Geist; src: url('/geist.woff2'); font-weight: 100 900}
+* { box-sizing: border-box }
+body {
+  margin:0; width:1120px; height:800px; overflow:hidden; color:#121529;
+  font: 500 20px Geist, sans-serif; letter-spacing:-.03em;
+  background:
+    radial-gradient(ellipse 47% 76% at 104% 64%, #acaafa, transparent 95%),
+    radial-gradient(ellipse 50% 59% at 5% 91%, #c0cfff, transparent 99%),
+    linear-gradient(162deg,#fafaff 12%,#eef1ff 56%,#cbd1ff);
+}
+.field {
+  position:fixed; inset:0;
+  background:radial-gradient(#5e67d541 1.1px,transparent 1.35px) 0 0 / 18px 18px;
+  mask-image:linear-gradient(to bottom,transparent 1%,black 78%);
+  pointer-events:none;
+}
+svg {width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+.mast, .mast div, header, .bar, .reactions, .tools, .source, #install {display:flex; align-items:center}
+.mast {
+  position:absolute;top:42px;left:54px;right:54px;justify-content:space-between;
+  font-size:30px;font-weight:740;letter-spacing:-.055em
+}
+.mast div {gap:11px}
+.mast span {font-size:21px; font-weight:550; color:#474b74;letter-spacing:-.025em}
+h1 {position:absolute;width:100%;top:114px;margin:0;text-align:center;font:710 67px/1.12 Geist;letter-spacing:-.05em}
+h1 em {font-style:normal;color:#4144ed}
+main {
+  position:absolute;left:54px;right:54px;top:246px;display:grid;
+  grid-template-columns: 1fr 1fr; gap:28px;
+}
+section {
+  height:342px;border-radius:26px;overflow:hidden;
+  box-shadow:0 25px 56px -24px #2c2b8547,0 3px 10px #26255f0b;
+}
+.browser {background:#fff; border:1px solid #cdd2ed}
+.bar {
+  height:56px;justify-content:center;background:#f9faff;position:relative;
+  font: 15px ui-monospace, monospace;color:#616881; border-bottom:1px solid #ebedf7;
+}
+.bar i {position:absolute;width:12px;height:12px;border-radius:100%;background:#ffbe42;left:44px;box-shadow:-20px 0 #ff7165,20px 0 #30c986}
+.bar svg {position:absolute; right:20px; width:21px}
+.tweet {margin:26px 31px 0}
+.tweet img {border-radius:50%;object-fit:cover}
+.tweet header {gap:15px}
+.tweet strong {display:block;font-size:23px; font-weight:710;letter-spacing:-.035em}
+.tweet span {display:block;color:#637086;font-size:19px;letter-spacing:-.02em}
+.tweet .more {margin-left:auto;align-self:flex-start;font-weight:800; font-size:25px;letter-spacing:1px}
+#post {font-size:35px; font-weight:530;letter-spacing:-.04em;margin:35px -9px 17px;width:fit-content;padding:4px 9px}
+.reactions {border-top:1px solid #e6e9f3;padding-top:22px;color:#637086;justify-content:space-between}
+.like {fill:#f03a74;color:#f03a74}
+.chat {background:linear-gradient(135deg,#20233e 0%,#111427 90%);color:white;padding:0 21px 21px;box-shadow:0 26px 60px -26px #23225e78}
+.chat header {height:73px;gap:12px;padding:0 7px;font-size:23px;font-weight:620}
+.chat header svg {color:#b3aaff;fill:#b3aaff;width:29px;height:29px}
+#mode {font-size:16px;font-weight:520;margin-left:auto;color:#b6baff;letter-spacing:0}
+.editor {
+  position:relative;background:#101224;border:1.5px solid #424664;
+  border-radius:16px; height:248px;overflow:hidden;
+}
+.editor:focus-within,.pasted .editor {border-color:#9692ff;box-shadow:0 0 0 3px #7469ff3a}
+#prompt {width:100%;height:180px;border:0;outline:none;background:none;resize:none;display:block;scrollbar-width:none;
+  color:#e1e4ff; padding:17px 19px 0; font:16px/1.36 ui-monospace,monospace; caret-color:#ada7ff}
+#prompt::placeholder {font:450 22px/1.4 Geist;color:#959ab4;letter-spacing:-.02em}
+#rendered {position:absolute; inset:0 0 61px; background:#101224; padding:20px 20px 0}
+.source {font:600 20px ui-monospace,monospace;gap:10px;color:#b1b4ff}
+#target {color:#bdc2db;font-size:19px;margin:9px 0 18px;letter-spacing:0}
+#rendered b {font-size:16px;color:#8e97b9;font-weight:520;letter-spacing:.005em}
+#request {font-size:25px;letter-spacing:-.035em;font-weight:550;margin-top:5px}
+.tools {position:absolute;left:19px;bottom:13px;right:13px;gap:16px;color:#a1a8c8}
+.send {display:grid;place-items:center;width:41px;height:41px;border-radius:50%;color:#17182b;background:#454962}
+.pasted .send {color:white;background:#5854f4}
+kbd {font:600 18px Geist;line-height:32px;color:#abb0ca;border-radius:7px;padding:0 8px;border:1px solid #424664;margin-left:auto}
+#install {justify-content:center;gap:15px;position:absolute;top:653px;width:100%;font:600 26px ui-monospace, monospace;letter-spacing:-.04em;color:#161837;opacity:0}
+#install span {color:#4144ed}
+#cursor {position:fixed;top:0;left:0;pointer-events:none;z-index:2147483647}
+#cursor svg {width:40px;height:47px;position:absolute;left:-3px;top:-3px;transform-origin:3px 3px;filter:drop-shadow(0 3px 4px #18255d57)}
+#cursor div {position:absolute;left:-34px;top:-34px;width:68px;height:68px;border:3px solid #696aff;box-shadow:0 0 0 2px #ffffffbf;border-radius:50%;opacity:0}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Compozer • Visual feedback for AI</title>
+  <link rel="stylesheet" href="/scene.css">
+</head>
+<body>
+  <div class="field"></div>
+  <div class="mast">
+    <div><img src="/mark.svg" width="42" height="42" alt="">Compozer</div>
+    <span>compozer.yazgan.xyz</span>
+  </div>
+  <h1></h1>
+  <main>
+    <section class="browser">
+      <div class="bar">
+        <i></i>
+        <span id="address"></span>
+        <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></svg>
+      </div>
+      <div id="root"></div>
+    </section>
+    <section class="chat">
+      <header>
+        <svg viewBox="0 0 24 24"><path d="M10 4Q10 13 1 13 10 13 10 22 10 13 19 13 10 13 10 4ZM19 1v7M15.5 4.5h7"/></svg>
+        AI chat
+        <span id="mode"></span>
+      </header>
+      <div class="editor">
+        <textarea id="prompt" spellcheck="false" placeholder="Ask for a change…" aria-label="AI chat prompt"></textarea>
+        <div id="rendered" hidden>
+          <div class="source"><svg viewBox="0 0 24 24"><path d="M7 8l-5 4 5 4m10-8 5 4-5 4M14 4l-4 16"/></svg><span id="file"></span></div>
+          <div id="target"></div>
+          <b>Requested change</b>
+          <div id="request"></div>
+        </div>
+        <div class="tools">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
+          <kbd>⌘ V</kbd>
+          <div class="send"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="install"><span>$</span> npm i -D @alperreha/compozer</div>
+  <div id="cursor">
+    <div></div>
+    <svg width="40" height="47" viewBox="0 0 40 47">
+      <path d="M3 3 35 24 21 26 15 40Z" fill="#4644fa" stroke="white" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

@@ -12,3 +12,9 @@ packages/compozer/src/generated.*.css
 packages/compozer/src/generated-styles.*.ts
 /test-results/
 /playwright-report/
+
+# Local X demo renders and interrupted recording sessions
+/media/compozer-demo.mp4
+/media/compozer-cover.jpg
+/media/frame-*.jpg
+/examples/react-vite/recording-*/
