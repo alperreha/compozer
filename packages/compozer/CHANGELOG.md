@@ -1,5 +1,12 @@
 # @alperreha/compozer
 
+## 0.4.0
+
+- Move the toolbar with the drag handle or focus the handle and use the arrow keys.
+  The toolbar starts in the bottom-right corner and stays within the viewport.
+- Open **Settings** to choose **Dark** or **Light** for the inspector. Reloading
+  the page restores the default position and dark theme.
+
 ## 0.3.0
 
 ### Minor Changes

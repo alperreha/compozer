@@ -36,6 +36,10 @@ Each of these commands also starts [local documentation](http://localhost:3000/d
 4. Click **Copy for AI** and paste the Markdown into Copilot Chat or another agent. Open
    **Notes** to select a subset and preview the text. Copying never submits notes.
 
+Drag the six dots on the left to move the toolbar, or focus the handle and use the arrow
+keys. Use **Settings** on the right to switch between **Dark** and **Light**. Reloading
+restores the dark theme and bottom-right position.
+
 **Clear** removes the browser queue and clears the project's feedback file. When configured,
 the server also asks the editor adapter to clear its queue.
 

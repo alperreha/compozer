@@ -1,4 +1,5 @@
 import { styles } from "./styles";
+import { setupToolbar } from "./toolbar";
 import type { SourceLocation, SourceManifestEntry } from "../types";
 
 export interface Target {
@@ -22,12 +23,36 @@ export function createView() {
     <div id="highlight" hidden></div>
     <div id="tip" role="tooltip" hidden></div>
     <div id="toolbar" role="group" aria-label="Compozer">
+      <button id="move" aria-label="Move toolbar" title="Drag or use arrow keys to move">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+          <circle cx="7" cy="4" r="1.6"/><circle cx="13" cy="4" r="1.6"/>
+          <circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/>
+          <circle cx="7" cy="16" r="1.6"/><circle cx="13" cy="16" r="1.6"/>
+        </svg>
+      </button>
       <button id="toggle">Inspect</button>
       <button id="review" aria-expanded="false" aria-controls="notes" title="Choose notes to copy">Notes <span id="count"></span></button>
       <button class="primary" id="copy">Copy for AI</button>
       <button id="submit" hidden title="Send all pending notes to the development server">Submit</button>
       <button id="clear" title="Clear notes from the browser, feedback file and editor queue">Clear</button>
+      <button id="settings" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="preferences">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M10 2h4l.7 2.5 2.5 1.4 2.5-.6 2 3.4-1.8 1.9v2.8l1.8 1.9-2 3.4-2.5-.6-2.5 1.4L14 22h-4l-.7-2.5-2.5-1.4-2.5.6-2-3.4 1.8-1.9v-2.8L2.3 8.7l2-3.4 2.5.6 2.5-1.4z"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </button>
     </div>
+    <section id="preferences" aria-label="Theme" hidden>
+      <strong>Theme</strong>
+      <button value="dark" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+        Dark
+      </button>
+      <button value="light" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        Light
+      </button>
+    </section>
     <section id="notes" aria-label="Saved notes" hidden>
       <div class="notes-heading"><strong>Choose notes to copy</strong><button id="close">Close</button></div>
       <div id="list"></div>
@@ -121,6 +146,7 @@ export function createView() {
 
   const review = button("review");
   const notes = shadow.getElementById("notes")!;
+  const toolbar = setupToolbar(shadow, closeNotes);
   function closeNotes() {
     notes.hidden = true;
     review.setAttribute("aria-expanded", "false");
@@ -157,12 +183,14 @@ export function createView() {
     save: button("save"),
     count: shadow.getElementById("count")!,
     notes,
+    showNotes: toolbar.showNotes,
     review,
     closeNotes,
     copy: button("copy"),
     list: shadow.getElementById("list")!,
     preview: shadow.querySelector<HTMLTextAreaElement>("#preview")!,
     destroy() {
+      toolbar.destroy();
       window.clearTimeout(timer);
       host.remove();
     },

@@ -1,6 +1,6 @@
 {
   "name": "@alperreha/compozer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Framework-agnostic source-aware visual feedback for Vite applications",
   "type": "module",
   "types": "./dist/standalone.d.ts",

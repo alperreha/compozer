@@ -59,7 +59,7 @@ export function createNotePicker(view: View, project?: string) {
   }
 
   function showNotes() {
-    view.notes.hidden = false;
+    view.showNotes();
     view.review.setAttribute("aria-expanded", "true");
   }
 

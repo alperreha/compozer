@@ -270,3 +270,57 @@ test("React owners select a per-note edit target and keep the clicked element as
   await expect(host.locator("#submit")).toBeEnabled();
   expect(feedback).toEqual([]);
 });
+
+test("drag the toolbar away from a target and change the inspector theme", async ({ page }) => {
+  await page.setViewportSize({ width: 980, height: 680 });
+  await page.goto("http://localhost:5300");
+  const host = page.locator("rehash-compozer");
+  const bar = host.locator("#toolbar");
+  const handle = host.getByRole("button", { name: "Move toolbar" });
+  const settings = host.getByRole("button", { name: "Settings" });
+  const menu = host.getByRole("region", { name: "Theme" });
+  const original = (await bar.boundingBox())!;
+  expect(original.x + original.width).toBeCloseTo(964, 0);
+  expect(original.y + original.height).toBeCloseTo(664, 0);
+  await settings.click();
+  const popup = (await menu.boundingBox())!;
+  expect(popup.y + popup.height).toBeLessThan(original.y);
+  await menu.getByRole("button", { name: "Light" }).click();
+  await expect(menu).toBeHidden();
+  await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
+
+  const target = page.getByRole("button", { name: "Like", exact: true });
+  await target.evaluate((node) => {
+    document.body.append(node);
+    Object.assign(node.style, { position: "fixed", right: "32px", bottom: "26px" });
+  });
+  await host.getByText("Inspect", { exact: true }).click();
+  await handle.hover();
+  await page.mouse.down();
+  await page.mouse.move(36, 32, { steps: 8 });
+  await page.mouse.up();
+  const moved = (await bar.boundingBox())!;
+  expect(moved.x).toBeLessThan(40);
+  expect(moved.y).toBeLessThan(40);
+  await settings.click();
+  expect((await menu.boundingBox())!.y).toBeGreaterThan(moved.y + moved.height);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await target.click();
+  await expect(host.locator("#panel")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await host.getByRole("textbox", { name: "Feedback" }).fill("Move this button");
+  await host.getByText("Save note").click();
+  await host.getByRole("button", { name: "Notes 1" }).click();
+  await expect(host.getByLabel("Prompt preview")).toHaveValue(/Move this button/);
+  await settings.click();
+  await expect(host.locator("#notes")).toBeHidden();
+  await menu.getByRole("button", { name: "Dark" }).click();
+  await expect(bar).toHaveCSS("background-color", "rgb(15, 23, 42)");
+  await handle.press("ArrowRight");
+  expect((await bar.boundingBox())!.x).toBeGreaterThan(moved.x);
+  await page.setViewportSize({ width: 340, height: 500 });
+  await expect.poll(async () => {
+    const rect = (await bar.boundingBox())!;
+    return rect.x + rect.width;
+  }).toBeLessThanOrEqual(340);
+});

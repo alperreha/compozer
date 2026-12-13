@@ -44,6 +44,10 @@ DOM APIs and scoped CSS. Only the optional React component wrapper imports React
 
 ## Copy notes into an AI conversation
 
+Drag the handle on the left to move the toolbar out of the way. Use the gear on the
+right to switch between **Dark** and **Light**. On reload, the toolbar returns to the
+bottom-right corner in dark mode.
+
 1. Click **Inspect** or press **Cmd/Ctrl + Shift + C** and select a native element.
 2. Choose **Note source** if available. Write a comment and click **Save note**. Repeat for other elements.
 3. Open **Notes** to review or select notes. Check for sensitive text before sharing.
