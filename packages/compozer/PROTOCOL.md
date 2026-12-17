@@ -76,6 +76,15 @@ belong to the selected element and never replace a manifest entry.
 The original element and page remain the snapshot context. The clipboard includes only the
 route from the page URL. The complete ownership chain stays out of storage and the prompt.
 
+## Group feedback and approved styles
+
+In 0.5.0, a group uses one note ID, message and page. The first target keeps the original
+`source`, `sourceKind` and `element` fields. The optional `additionalTargets` array holds
+the same fields for each remaining element. Never deduplicate instances by source ID.
+A single-element note may include `styleChanges`, keyed by CSS property name, with
+`before` and `after` strings such as `8px` and `12px`. The Notes JSON download exports
+selected groups and style changes with a route in place of the full page URL.
+
 ## Compiler API
 
 React and Solid JSX adapters share the pre-transform:

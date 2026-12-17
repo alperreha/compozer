@@ -60,17 +60,30 @@ denies clipboard access, copy the selected preview manually.
 Compozer hides **Submit** in the toolbar. The feedback API remains available.
 **Clear** resets browser notes, the feedback file and the configured adapter queue.
 
+## Group feedback and preview spacing
+
+In **Inspect** mode, Shift-click to add or remove elements. Shift-drag a rectangle
+to include partial matches. Choose a source for each element and save one shared
+comment. Drag the panel's bottom-right corner to resize it. Double-click the handle
+to reset its size.
+
+Enable the experimental **Editor** with `compozer({ styleEditor: true })` or pass
+`styleEditor: true` to a manual mount. Click a single element to preview margin and
+padding in pixels. **Save changes** stores the approved differences and restores the
+page. **Notes** offers **Download JSON** for selected groups and spacing changes.
+**Copy for AI** includes the selected targets and any approved differences.
+
 ## Target a shared component or one of its callers
 
 React 18 and 19 development builds support automatic call sites in 0.3.0. Upgrade with
-`npm install -D @alperreha/compozer@^0.3.0` and restart the development server.
+`npm install -D @alperreha/compozer@^0.5.0` and restart the development server.
 Use the standard Vite setup above or keep your existing React or standalone mount.
 No extra setup is required for **Copy for AI**.
 
 Select an element inside a shared component. **Note source** lists its definition first,
 then available callers from the nearest wrapper to the page. Switching keeps the draft
-and highlight. Choose a caller to ask the agent to change only that usage. Each saved
-note and its prompt contain one target and the original element context.
+and highlight. Choose a caller to ask the agent to change only that usage. Each selected
+element keeps its own source and original context.
 
 Compozer uses compiler positions and React development owner metadata. Missing metadata
 leaves the native definition available. Set `reactCallSites: false` in the Vite plugin or

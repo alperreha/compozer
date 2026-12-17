@@ -47,7 +47,7 @@ on separate ports. The tests intercept feedback and editor requests.
 
 ### Experimental spacing editor
 
-On the `codex/live-css-editor` branch, React enables `compozer({ styleEditor: true })`.
+The React example enables `compozer({ styleEditor: true })`.
 The option defaults to off. For a manual mount, pass it to `mountCompozer` or
 `CompozerOverlay` instead. Keep the compiler enabled.
 

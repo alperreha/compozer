@@ -33,6 +33,23 @@ the bottom-right position. Saved notes stay in browser storage.
 
 Press <kbd>Escape</kbd> once to cancel a locked selection. Press it again to leave inspect mode.
 
+## Group feedback and preview spacing
+
+In **Inspect** mode, Shift-click to add or remove elements. Shift-drag a rectangle
+to include partial matches. Choose a source for each element and save one shared
+comment. Drag the panel's bottom-right corner to resize it. Double-click the handle
+to reset its size.
+
+Enable the experimental **Editor** with `compozer({ styleEditor: true })` or pass
+`styleEditor: true` to a manual mount. Click a single element to preview margin and
+padding in pixels. **Save changes** stores the approved differences and restores the
+page. **Notes** offers **Download JSON** for selected groups and spacing changes.
+**Copy for AI** includes the selected targets and any approved differences.
+
+The rectangle prefers inner elements over their containers. Shift-click a container to
+add it explicitly. To resize with the keyboard, focus the handle and use the arrow keys.
+The editor starts disabled. **Reset** reverts the preview and **Escape** discards the draft.
+
 ## Choose a component call site
 
 React 18 and 19 development builds can show **Note source** automatically in Compozer 0.3.0.
@@ -107,7 +124,7 @@ Markdown into Copilot Chat or any other agent conversation with access to your p
 
 Open **Notes** to choose a subset and check the prompt preview. New pending notes are selected
 by default. Submitted notes stay available for manual selection. Each comment travels with the
-element it describes. Each note includes one edit target. The rest of the ownership chain
+element it describes. Each element keeps its own edit target. The rest of the ownership chain
 stays in the picker. Choosing a call site adds the scope instruction shown below. The original
 DOM snapshot and route provide context. Copying leaves your notes unchanged and makes no submission request.
 
@@ -246,6 +263,7 @@ flow for remote preview or staging environments.
 | `project` | Vite root name | Labels feedback batches |
 | `shortcut` | `mod+shift+c` | Opens or closes inspect mode |
 | `outputFile` | `.compozer/feedback.json` | Local feedback store |
+| `styleEditor` | `false` | Enable single-element spacing previews |
 | `autoMount` | `true` | Automatically mounts the overlay |
 | `framework` | `auto` | Detects `react`, `solid`, or records generic `jsx` |
 | `compilerAdapters` | `[]` | Runs the first matching custom adapter before falling back to JSX |
