@@ -144,4 +144,22 @@ textarea { display: block; width: 100%; resize: vertical; min-height: 90px; marg
 #summary { display: flex; align-items: center; justify-content: space-between; color: var(--link); }
 #editor-pane > small { display: block; color: var(--muted); margin-bottom: 12px; }
 #download { color: var(--link); }
+
+#panel.shift-selecting { pointer-events: none; opacity: .24; }
+.selected-item, .selection-area {
+  position: fixed; border-radius: 4px; box-shadow: inset 0 0 0 2px #2563eb; background: #2563eb20;
+}
+.selection-area { border: 1px dashed #60a5fa; background: #60a5fa1c; box-shadow: none; }
+#selection-layer span {
+  position: absolute; left: 0; top: 0; padding: 1px 6px; border-radius: 4px;
+  font-size: 11px; font-weight: 650; color: white; background: #1d4ed8; white-space: nowrap;
+}
+.selection-area span { top: auto !important; bottom: 0; }
+#group small { color: var(--muted); }
+#members { max-height: min(32vh, 240px); overflow: auto; margin-top: 10px; }
+#members > div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; border-top: 1px solid var(--border); padding: 6px 0; }
+#members span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#members select { grid-column: 1 / -1; min-width: 0; width: 100%; font-size: 11px;
+  color: var(--link); background: var(--raised); border: 0; padding: 5px; border-radius: 5px; }
+#members button { padding: 2px 9px; font-size: 16px; }
 `;

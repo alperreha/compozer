@@ -65,3 +65,21 @@ The option defaults to off. For a manual mount, pass it to `mountCompozer` or
 
 The editor captures browser-resolved values when it opens. Check responsive rules,
 design tokens and relative units in the source before implementing the requested spacing.
+
+### Select multiple elements
+
+Click **Inspect** in any example. Hold **Shift** and click **Direct** and **Via Section**
+in the React example. Each instance gets its own number and source picker. Shift-click
+again or use **×** to remove a target. You can also start with a normal selection and
+extend it with Shift. Save or reset any live style changes first.
+
+Hold **Shift** and drag a rectangle across part of both elements. The counter previews
+the combined selection. Releasing adds the intersecting elements, preferring inner
+matches over their containers. Shift-click a container to include it explicitly.
+The rectangle uses viewport bounding boxes for instrumented elements in the document.
+It does not capture a screenshot or crop the contents of an element.
+
+Choose the desired sources, enter one comment and choose **Save note**. Review the
+group in **Notes**, then use **Copy for AI** or **Download JSON**. The first target
+uses the existing note fields and the remaining instances are in `additionalTargets`.
+Escape cancels the selection. The spacing editor is available for single clicks only.

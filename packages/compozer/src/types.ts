@@ -34,6 +34,12 @@ export interface CompozerFeedback {
   /** Present when the user had a choice of edit targets. */
   sourceKind?: "definition" | "call-site";
   element: ElementSnapshot;
+  /** Other instances covered by the same comment. The first target remains above. */
+  additionalTargets?: Array<{
+    source: SourceLocation;
+    sourceKind?: "definition" | "call-site";
+    element: ElementSnapshot;
+  }>;
   page: {
     url: string;
     title: string;

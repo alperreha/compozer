@@ -11,7 +11,8 @@ function route(url: string): string {
 
 function describe(note: CompozerFeedback): string {
   const { file, line, column, component } = note.source;
-  return `<${note.element.tag}> · ${component} · ${file}:${line}:${column}`;
+  const prefix = note.additionalTargets?.length ? (note.additionalTargets.length + 1) + " elements · " : "";
+  return prefix + `<${note.element.tag}> · ${component} · ${file}:${line}:${column}`;
 }
 
 export function formatPrompt(notes: CompozerFeedback[], project?: string): string {
@@ -24,21 +25,27 @@ export function formatPrompt(notes: CompozerFeedback[], project?: string): strin
   ];
   if (project) lines.push("", `Project: ${project}`);
   for (const note of notes) {
-    const { source, element } = note;
+    const targets = [note, ...(note.additionalTargets ?? [])];
     lines.push(
       "",
       `## Note ${note.id}`,
       "",
-      `- Source: ${source.file}:${source.line}:${source.column}`,
-      `- Component: ${source.component} (${source.framework ?? "unknown"})`,
-      ...(note.sourceKind === "call-site"
-        ? ["- Scope: Edit this call site. Keep other uses of the shared component unchanged."]
-        : []),
-      `- Route: ${route(note.page.url)}`,
-      `- Element: <${element.tag}>`,
-      `- Selector: ${JSON.stringify(element.selector)}`,
-      `- Visible text: ${JSON.stringify(element.text)}`,
-      "",
+      ...(targets.length > 1 ? [`Apply the shared request to all ${targets.length} selected elements.`, ""] : []),
+      ...targets.flatMap(({ source, element, sourceKind }, i) => [
+        ...(targets.length > 1 ? [`### Element ${i + 1}`] : []),
+        `- Source: ${source.file}:${source.line}:${source.column}`,
+        `- Component: ${source.component} (${source.framework ?? "unknown"})`,
+        ...(sourceKind === "call-site"
+          ? [targets.length > 1
+            ? "- Scope: Edit this call site. Keep unselected uses unchanged."
+            : "- Scope: Edit this call site. Keep other uses of the shared component unchanged."]
+          : []),
+        `- Route: ${route(note.page.url)}`,
+        `- Element: <${element.tag}>`,
+        `- Selector: ${JSON.stringify(element.selector)}`,
+        `- Visible text: ${JSON.stringify(element.text)}`,
+        "",
+      ]),
       ...(note.styleChanges ? [
         "User-approved spacing changes (CSS pixels). Apply these at the selected source using the project's styling conventions.",
         "",
@@ -63,10 +70,10 @@ export function createNotePicker(view: View, project?: string) {
   download.id = "download";
   download.textContent = "Download JSON";
   view.notes.append(download);
-  const pickedChanges = () => saved.filter((note) => selected.has(note.id) && note.styleChanges);
+  const pickedChanges = () => saved.filter((note) => selected.has(note.id) && (note.styleChanges || note.additionalTargets?.length));
   download.onclick = () => {
-    const data = pickedChanges().map(({ id, source, sourceKind, element, page, message, styleChanges }) => ({
-      id, source, sourceKind, element, route: route(page.url), message, styleChanges,
+    const data = pickedChanges().map(({ id, source, sourceKind, element, page, message, styleChanges, additionalTargets }) => ({
+      id, source, sourceKind, element, route: route(page.url), message, styleChanges, additionalTargets,
     }));
     const link = document.createElement("a");
     link.download = "compozer-changes.json";

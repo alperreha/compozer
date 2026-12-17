@@ -371,3 +371,83 @@ test("preview spacing, undo, and export the approved delta with the selected cal
   await host.getByText("Copy for AI", { exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(JSON.stringify(records[0].styleChanges, null, 2));
 });
+
+test("Shift-click toggles instances and saves one shared note with individual sources", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("http://localhost:5300/cart?token=hidden");
+  const host = page.locator("rehash-compozer");
+  const direct = page.getByText("Direct", { exact: true });
+  const nested = page.getByText("Via Section", { exact: true });
+  await host.getByText("Inspect", { exact: true }).click();
+  await direct.click({ modifiers: ["Shift"] });
+  await host.getByLabel("Source for element 1").selectOption("1");
+  await host.locator("#panel textarea").fill("Align both cards");
+  await nested.click({ modifiers: ["Shift"] });
+  await expect(host.locator(".selected-item")).toHaveCount(2);
+  await nested.click({ modifiers: ["Shift"] });
+  await expect(host.locator(".selected-item")).toHaveCount(1);
+  await nested.click({ modifiers: ["Shift"] });
+  await host.getByLabel("Source for element 2").selectOption("2");
+  await expect(host.getByLabel("Source for element 1")).toHaveValue("1");
+  await host.getByText("Save note", { exact: true }).click();
+  await expect(host.locator(".selected-item")).toHaveCount(0);
+  await page.reload();
+  await host.getByRole("button", { name: "Notes 1" }).click();
+  const preview = await host.getByLabel("Prompt preview").inputValue();
+  expect(preview).toContain('Visible text: "Direct"');
+  expect(preview).toContain('Visible text: "Via Section"');
+  expect(preview.match(/Align both cards/g)).toHaveLength(1);
+  expect(preview.match(/Component: CallSites/g)).toHaveLength(2);
+  expect(preview).not.toContain("token=hidden");
+  await host.getByText("Copy for AI", { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(preview);
+});
+
+test("Shift-drag previews partial intersections in reverse and skips ancestor wrappers", async ({ page }) => {
+  await page.goto("http://localhost:5300/");
+  const host = page.locator("rehash-compozer");
+  await host.getByText("Inspect", { exact: true }).click();
+  const [a, b] = await page.locator(".shared-flex").evaluateAll((nodes) => nodes.map(n => n.getBoundingClientRect().toJSON()));
+  await page.keyboard.down("Shift");
+  await page.mouse.move(b.left + 5, b.bottom - 4);
+  await page.mouse.down();
+  await page.mouse.move(a.right - 5, a.top + 4, { steps: 6 });
+  await expect(host.locator(".selection-area")).toContainText("2 selected");
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  await expect(host.locator(".selection-area")).toHaveCount(0);
+  await expect(host.locator("#members > div")).toHaveCount(2);
+  await host.getByRole("button", { name: "Remove element 1" }).click();
+  await expect(host.locator("#members")).toContainText("Via Section");
+  await page.keyboard.press("Escape");
+  await expect(host.locator(".selected-item")).toHaveCount(0);
+  await expect(host.locator("#panel")).toBeHidden();
+});
+
+test("extend a normal selection behind the panel, preserving the draft and JSON context", async ({ page }) => {
+  await page.goto("http://localhost:5300/cart?token=hidden");
+  const host = page.locator("rehash-compozer");
+  await host.getByText("Inspect", { exact: true }).click();
+  await page.getByText("Direct", { exact: true }).click();
+  await host.locator("#panel textarea").fill("Keep aligned");
+  const panel = (await host.locator("#panel").boundingBox())!;
+  const nested = page.getByText("Via Section", { exact: true });
+  await nested.evaluate((node, rect) => {
+    Object.assign(node.style, { position: "fixed", left: rect.x + 10 + "px", top: rect.y + 10 + "px", zIndex: 1 });
+  }, panel);
+  await page.keyboard.down("Shift");
+  await page.mouse.click(panel.x + 20, panel.y + 20);
+  await page.keyboard.up("Shift");
+  await expect(host.locator("#members > div")).toHaveCount(2);
+  await expect(host.locator("#panel textarea")).toHaveValue("Keep aligned");
+  await host.getByText("Save note", { exact: true }).click();
+  await host.getByRole("button", { name: "Notes 1" }).click();
+  const download = page.waitForEvent("download");
+  await host.getByText("Download JSON").click();
+  const records = JSON.parse(readFileSync(await (await download).path(), "utf8"));
+  expect(records).toHaveLength(1);
+  expect(records[0]).toMatchObject({
+    message: "Keep aligned", route: "/cart", element: { text: "Direct" },
+    additionalTargets: [{ element: { text: "Via Section" } }],
+  });
+});

@@ -72,13 +72,23 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
     const target = inspector.selection();
     const styleChanges = view.editor?.changes();
     const message = view.draft.value.trim() || (styleChanges ? "Apply the approved spacing changes." : "");
-    if (!target?.element.isConnected) return inspector.dismiss();
+    if (!target) return inspector.dismiss();
     if (!message || operation === "clear") return;
+    const group = inspector.group();
+    if (!group.length && !target.element.isConnected) return inspector.dismiss();
+    if (group.some((item) => !item.element.isConnected)) {
+      view.notify("A selected element was removed. Remove it from the selection to continue.");
+      return;
+    }
+    const additionalTargets = group.slice(1).map((item) => ({
+      source: { ...item.source }, sourceKind: item.sourceKind, element: elementSnapshot(item.element),
+    }));
     notes.push({
       id:
         globalThis.crypto?.randomUUID?.() ??
         `cz_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       message,
+      ...(additionalTargets.length && { additionalTargets }),
       ...(styleChanges && { styleChanges }),
       source: { ...target.source },
       sourceKind: target.sourceKind,
