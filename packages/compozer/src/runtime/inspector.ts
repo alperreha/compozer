@@ -1,3 +1,4 @@
+import { setupArea } from "./area";
 import type {
   CompozerFeedback,
   CompozerOverlayOptions,
@@ -55,7 +56,12 @@ export function createInspector(
     return loading;
   }
 
+  const group = new Map<Element, Selection>();
+  const cancelArea = setupArea(view, signal, () => active, () => [...group.keys()], changeGroup);
+
   function dismiss() {
+    cancelArea();
+    group.clear();
     revision++;
     locked = false;
     current = candidate = null;
@@ -66,6 +72,7 @@ export function createInspector(
   }
 
   function selection(): Selection | null {
+    if (group.size) return group.values().next().value ?? null;
     if (!locked || !current) return null;
     const index = view.sourceSelect.selectedIndex;
     if (index < 0) return current;
@@ -74,6 +81,98 @@ export function createInspector(
       source: choices[index],
       sourceKind: index === 0 ? "definition" : "call-site",
     };
+  }
+
+  function renderGroup() {
+    if (!group.size) return dismiss();
+    locked = true;
+    current = candidate = null;
+    choices = [];
+    view.display(null, true);
+    view.closeNotes();
+    view.showGroup([...group.keys()]);
+    let index = 0;
+    for (const [element, item] of group) {
+      const number = ++index;
+      const row = document.createElement("div");
+      const label = document.createElement("span");
+      label.textContent = number + ". <" + element.localName + "> " +
+        (element.textContent?.trim().slice(0, 80) || element.id);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Remove element " + number);
+      remove.onclick = () => {
+        group.delete(element);
+        renderGroup();
+      };
+      const picker = document.createElement("select");
+      picker.setAttribute("aria-label", "Source for element " + number);
+      row.append(label, remove, picker);
+      view.members.append(row);
+      const native = entries[element.getAttribute(attribute)!];
+      const show = (locations: SourceLocation[]) => {
+        const options = locations.map((source, i) =>
+          new Option(source.component + " · " + source.file + ":" + source.line + ":" + source.column, String(i)));
+        picker.replaceChildren(...options);
+        picker.disabled = locations.length === 1;
+        picker.onchange = () => {
+          item.source = locations[picker.selectedIndex];
+          item.sourceKind = picker.selectedIndex ? "call-site" : "definition";
+        };
+        const chosen = locations.findIndex((s) => s.file === item.source.file &&
+          s.line === item.source.line && s.column === item.source.column);
+        picker.selectedIndex = item.sourceKind && chosen >= 0 ? chosen :
+          defaultSource === "nearest-caller" && locations.length > 1 ? 1 : 0;
+        if (locations.length > 1) picker.dispatchEvent(new Event("change"));
+      };
+      show([item.source]);
+      if (native) void Promise.resolve(resolveChoices(element, native)).then((locations) => {
+        if (row.isConnected && locations.length > 1) show(locations);
+      });
+    }
+    view.panel.dispatchEvent(new Event("input"));
+    view.draft.focus({ preventScroll: true });
+  }
+
+  async function changeGroup(elements: Element[], toggle: boolean) {
+    if (view.editor?.changed()) {
+      view.notify("Save or reset your style preview before selecting a group.");
+      return;
+    }
+    const token = ++revision;
+    if (elements.some((el) => !entries[el.getAttribute(attribute)!])) await load();
+    if (signal.aborted || token !== revision) return;
+    if (!elements.length) {
+      view.notify("No selectable elements in this area.");
+      return;
+    }
+    const first = selection();
+    if (first && !group.size) group.set(first.element, first);
+    for (const element of elements) {
+      if (group.has(element)) {
+        if (toggle) group.delete(element);
+        continue;
+      }
+      const id = element.getAttribute(attribute)!;
+      const source = entries[id];
+      if (element.isConnected && source?.id === id) group.set(element, { element, source });
+    }
+
+    renderGroup();
+  }
+
+  function resolveChoices(element: Element, source: SourceLocation) {
+    try {
+      if (resolveSourceChain) {
+        return Promise.resolve(resolveSourceChain(element, { ...source }))
+          .then((callers) => sourceChoices(source, callers))
+          .catch(() => [source]);
+      }
+      return sourceChoices(source, source.framework === "react" ? resolveReactSourceChain(element, entries) : []);
+    } catch {
+      return [source];
+    }
   }
 
   function updateSource() {
@@ -113,16 +212,11 @@ export function createInspector(
     if (!select || (!resolveSourceChain && source.framework !== "react")) return;
 
     // The definition is immediately usable even while a host resolver is pending.
-    try {
-      const callers = resolveSourceChain
-        ? await resolveSourceChain(element, { ...source })
-        : resolveReactSourceChain(element, entries);
-      if (signal.aborted || token !== revision || !locked) return;
-      if (!element.isConnected || element.getAttribute(attribute) !== id) return;
-      choices = sourceChoices(source, callers);
-    } catch {
-      return;
-    }
+    const result = resolveChoices(element, source);
+    const resolved = Array.isArray(result) ? result : await result;
+    if (signal.aborted || token !== revision || !locked) return;
+    if (!element.isConnected || element.getAttribute(attribute) !== id) return;
+    choices = resolved;
     if (choices.length > 1) {
       view.showSources(choices, defaultSource === "nearest-caller" ? 1 : 0);
       updateSource();
@@ -154,6 +248,11 @@ export function createInspector(
   }
 
   function reposition() {
+    if (group.size) {
+      view.panel.style.left = Math.max(12, Math.min(parseFloat(view.panel.style.left), innerWidth - view.panel.offsetWidth - 12)) + "px";
+      view.drawSelection([...group.keys()]);
+      return;
+    }
     if (!current) return;
     if (!current.element.isConnected) return dismiss();
     view.position(current.element);
@@ -189,11 +288,11 @@ export function createInspector(
       generation++;
       loading = undefined;
       entries = {};
-      if (!locked || !current) dismiss();
+      if (!group.size && (!locked || !current)) dismiss();
       if (active) void load();
     },
     options,
   );
   setActive(initiallyActive ?? false);
-  return { dismiss, selection };
+  return { dismiss, selection, group: () => [...group.values()] };
 }

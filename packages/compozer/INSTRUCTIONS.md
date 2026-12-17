@@ -24,8 +24,8 @@ custom resolver. **Copy for AI** works for both native definitions and individua
 
 ## 2. Make the smallest change
 
-Check the resolved package version. For automatic React call sites, upgrade 0.1.x or
-0.2.x to `@alperreha/compozer@^0.3.0` with the project's package manager, or use the
+Check the resolved package version. For group notes, panel resizing or spacing previews,
+upgrade older versions to `@alperreha/compozer@^0.5.0` with the project's package manager, or use the
 supplied local package. Keep compiler and runtime versions aligned. Preserve the v1
 manifest, storage key and stored notes. Skip installation if already compatible.
 
@@ -104,8 +104,8 @@ Set `defaultSource: "nearest-caller"` on a manual mount to start at the first va
 
 ### Check what the agent receives
 
-**Note source** lists the definition and available callers. **Save note** records only
-the chosen location for this note. **Copy for AI** includes that target, the original
+**Note source** lists the definition and available callers. **Save note** records
+the chosen location for each selected element. **Copy for AI** includes that target, the original
 element and route, and the comment. The full chain stays in the picker. For example,
 selecting the page for the nested instance produces this excerpt.
 
@@ -117,6 +117,18 @@ selecting the page for the nested instance produces this excerpt.
 
 The scope line appears only for a call site. Previously saved notes keep their original
 targets. To target a different usage, inspect that instance and save a new note.
+
+### Group notes and optional spacing previews
+
+Group selection and panel resizing are available by default in 0.5.0. Verify Shift-click
+and Shift-drag on two elements. In **Copy for AI**, apply the shared instruction to each
+listed target and respect its individual source scope.
+
+If the user requests spacing previews, set `styleEditor: true` on the existing Vite plugin
+for automatic mounting, or on the existing browser mount or React wrapper. Inspect a
+single element, change padding, and check that saving restores the page. Treat approved
+before/after values as visual targets. Preserve responsive behavior and use the app's
+existing styling conventions. Review **Notes** and **Download JSON** in a test context.
 
 ## 4. Verify and report
 

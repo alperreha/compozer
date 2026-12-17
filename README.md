@@ -45,6 +45,19 @@ the server also asks the editor adapter to clear its queue.
 
 See the [example guide](./examples/README.md) and [implementation plan](./docs/implementation-plan.md).
 
+## Group feedback and preview spacing
+
+In **Inspect** mode, Shift-click to add or remove elements. Shift-drag a rectangle
+to include partial matches. Choose a source for each element and save one shared
+comment. Drag the panel's bottom-right corner to resize it. Double-click the handle
+to reset its size.
+
+Enable the experimental **Editor** with `compozer({ styleEditor: true })` or pass
+`styleEditor: true` to a manual mount. Click a single element to preview margin and
+padding in pixels. **Save changes** stores the approved differences and restores the
+page. **Notes** offers **Download JSON** for selected groups and spacing changes.
+**Copy for AI** includes the selected targets and any approved differences.
+
 ## Target one use of a shared component
 
 Inspect **Direct** and **Via Section** in the React example. They share a native definition.
@@ -54,7 +67,7 @@ component, file, line and column, keeps the original route and element for conte
 the agent to leave other uses unchanged when you choose a call site.
 
 **React 18 and 19** support automatic call-site selection in development starting with
-0.3.0. Upgrade with `npm install -D @alperreha/compozer@^0.3.0` and restart Vite.
+0.3.0. Upgrade with `npm install -D @alperreha/compozer@^0.5.0` and restart Vite.
 Keep the standard plugin setup below. The inspector uses the native definition when
 no caller is available. A custom [`resolveSourceChain`](./packages/compozer/PROTOCOL.md#per-instance-call-sites)
 takes precedence. See the [React 18 + Rspack recipe](./examples/react18-rspack/) for other bundlers.

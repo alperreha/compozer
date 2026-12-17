@@ -39,7 +39,7 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
   } = options;
   const controller = new AbortController();
   const { signal } = controller;
-  const view = createView();
+  const view = createView(options.styleEditor);
   const renderNotes = createNotePicker(view, project);
   const inspector = createInspector(view, options, signal);
   let notes = readNotes(storageKey);
@@ -54,7 +54,7 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
     view.clear.hidden = !notes.length;
     view.clear.disabled = !!operation;
     view.clear.textContent = operation === "clear" ? "Clearing…" : "Clear";
-    view.save.disabled = operation === "clear" || !view.draft.value.trim();
+    view.save.disabled = operation === "clear" || (!view.draft.value.trim() && !view.editor?.changed());
   }
 
   function persist(message: string) {
@@ -70,13 +70,26 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
 
   function save() {
     const target = inspector.selection();
-    const message = view.draft.value.trim();
-    if (!target || !message || operation === "clear") return;
+    const styleChanges = view.editor?.changes();
+    const message = view.draft.value.trim() || (styleChanges ? "Apply the approved spacing changes." : "");
+    if (!target) return inspector.dismiss();
+    if (!message || operation === "clear") return;
+    const group = inspector.group();
+    if (!group.length && !target.element.isConnected) return inspector.dismiss();
+    if (group.some((item) => !item.element.isConnected)) {
+      view.notify("A selected element was removed. Remove it from the selection to continue.");
+      return;
+    }
+    const additionalTargets = group.slice(1).map((item) => ({
+      source: { ...item.source }, sourceKind: item.sourceKind, element: elementSnapshot(item.element),
+    }));
     notes.push({
       id:
         globalThis.crypto?.randomUUID?.() ??
         `cz_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       message,
+      ...(additionalTargets.length && { additionalTargets }),
+      ...(styleChanges && { styleChanges }),
       source: { ...target.source },
       sourceKind: target.sourceKind,
       element: elementSnapshot(target.element),
@@ -144,6 +157,7 @@ export function mountCompozer(options: CompozerOverlayOptions = {}): () => void 
     }
   };
   view.draft.oninput = refresh;
+  if (view.editor) view.panel.addEventListener("input", refresh, { signal });
   view.draft.onkeydown = (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();

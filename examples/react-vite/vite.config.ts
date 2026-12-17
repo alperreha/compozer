@@ -8,6 +8,7 @@ export default defineConfig({
     // Compozer must see the original JSX before React's transform.
     compozer({
       project: "react-vite-example",
+      styleEditor: true,
       outputFile: ".compozer/feedback.json",
       // Optional receiver for feedback API clients. Copy for AI stays in the browser.
       adapter: { url: "http://127.0.0.1:47321/compozer/feedback" },

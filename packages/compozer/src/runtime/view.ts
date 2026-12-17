@@ -1,3 +1,5 @@
+import { setupResize } from "./resize";
+import { setupEditor } from "./editor";
 import { styles } from "./styles";
 import { setupToolbar } from "./toolbar";
 import type { SourceLocation, SourceManifestEntry } from "../types";
@@ -7,7 +9,7 @@ export interface Target {
   source: SourceManifestEntry;
 }
 
-export function createView() {
+export function createView(styleEditor = false) {
   const host = document.createElement("rehash-compozer");
   host.lang = "en";
   host.dir = "ltr";
@@ -20,6 +22,7 @@ export function createView() {
   container.dataset.rehashCompozerMount = "true";
   // Only static markup belongs here. Source metadata is plain text.
   container.innerHTML = `
+    <div id="selection-layer" aria-hidden="true"></div>
     <div id="highlight" hidden></div>
     <div id="tip" role="tooltip" hidden></div>
     <div id="toolbar" role="group" aria-label="Compozer">
@@ -61,18 +64,30 @@ export function createView() {
       <small>Review the selected notes before copying them into your chat.</small>
     </section>
     <form id="panel" aria-labelledby="heading" hidden>
-      <div id="heading"></div>
-      <label id="source-picker" hidden>
-        Note source
-        <select id="source" aria-label="Note source"></select>
-      </label>
-      <div id="location"></div>
-      <textarea aria-label="Feedback" placeholder="What should change?"></textarea>
+      <div id="panel-body">
+        <div id="heading"></div>
+        <label id="source-picker" hidden>
+          Note source
+          <select id="source" aria-label="Note source"></select>
+        </label>
+        <div id="location"></div>
+        <div id="group" hidden>
+          <small>Shift-click to toggle · Shift-drag to add an area</small>
+          <div id="members"></div>
+        </div>
+        <textarea aria-label="Feedback" placeholder="What should change?"></textarea>
+      </div>
       <div id="actions">
         <button type="button" id="open">Open in editor</button>
         <button type="button" id="cancel">Cancel</button>
         <button type="submit" id="save" class="primary" disabled>Save note</button>
       </div>
+      <button type="button" id="resize-panel" aria-label="Resize panel"
+        title="Drag or use arrow keys to resize. Double-click or press Enter to reset.">
+        <svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 15 15 3M9 15 15 9"/>
+        </svg>
+      </button>
     </form>
     <div id="toast" role="status" hidden></div>`;
   shadow.append(style, container);
@@ -80,6 +95,7 @@ export function createView() {
 
   const button = (id: string) => shadow.getElementById(id) as HTMLButtonElement;
   const panel = shadow.querySelector("form")!;
+  setupResize(panel);
   const draft = panel.querySelector("textarea")!;
   const picker = shadow.getElementById("source-picker")!;
   const sourceSelect = panel.querySelector("select")!;
@@ -87,6 +103,45 @@ export function createView() {
   const tip = shadow.getElementById("tip")!;
   const toast = shadow.getElementById("toast")!;
   let timer: number | undefined;
+
+  const group = shadow.getElementById("group")!;
+  const members = shadow.getElementById("members")!;
+  const layer = shadow.getElementById("selection-layer")!;
+  function drawSelection(elements: Element[], area?: DOMRect) {
+    const fragment = document.createDocumentFragment();
+    function outline(rect: DOMRect, label: string, className: string) {
+      const box = document.createElement("div");
+      box.className = className;
+      Object.assign(box.style, {
+        left: rect.left + "px", top: rect.top + "px",
+        width: rect.width + "px", height: rect.height + "px",
+      });
+      const badge = document.createElement("span");
+      badge.textContent = label;
+      box.append(badge);
+      fragment.append(box);
+    }
+    elements.forEach((el, i) => outline(el.getBoundingClientRect(), String(i + 1), "selected-item"));
+    if (area) outline(area, String(elements.length) + " selected", "selection-area");
+    layer.replaceChildren(fragment);
+  }
+
+  function showGroup(elements: Element[]) {
+    const grouped = elements.length > 0;
+    group.hidden = !grouped;
+    button("open").hidden = grouped;
+    shadow.getElementById("location")!.hidden = grouped;
+    const tabs = shadow.getElementById("tabs");
+    if (tabs) tabs.hidden = grouped;
+    members.replaceChildren();
+    drawSelection(elements);
+    if (!grouped) return;
+    highlight.hidden = tip.hidden = picker.hidden = true;
+    shadow.getElementById("heading")!.textContent = elements.length + (elements.length === 1 ? " element selected" : " elements selected");
+    const rect = elements[0].getBoundingClientRect();
+    panel.style.left = (rect.left + rect.width / 2 > innerWidth / 2 ? 12 : innerWidth - panel.offsetWidth - 12) + "px";
+    panel.style.top = "12px";
+  }
 
   function position(element: Element) {
     const { left, top, bottom, width, height } = element.getBoundingClientRect();
@@ -100,6 +155,12 @@ export function createView() {
     const tipTop = Math.max(4, top - tip.offsetHeight - 4);
     tip.style.top = `${tipTop}px`;
     if (panel.hidden) return;
+    if (editor?.visible()) {
+      const x = left + width / 2 > innerWidth / 2 ? 12 : innerWidth - panel.offsetWidth - 12;
+      panel.style.left = x + "px";
+      panel.style.top = "12px";
+      return;
+    }
     const y =
       bottom + panel.offsetHeight + 24 <= innerHeight ? bottom + 12 : tipTop - panel.offsetHeight - 8;
     panel.style.top = `${Math.max(12, Math.min(y, innerHeight - panel.offsetHeight - 12))}px`;
@@ -108,7 +169,7 @@ export function createView() {
 
   function showSource(element: Element, source: SourceLocation, locked: boolean) {
     const location = `${source.file}:${source.line}`;
-    const hint = locked ? "selected" : "click to select";
+    const hint = locked ? "selected" : "click to select · Shift for multiple";
     tip.textContent = `${element.localName} · ${source.component} · ${location} · ${hint}`;
     if (locked) {
       shadow.getElementById("heading")!.textContent = `Feedback · ${source.component}`;
@@ -128,6 +189,8 @@ export function createView() {
   }
 
   function display(target: Target | null, locked = false) {
+    showGroup([]);
+    editor?.select(locked ? target?.element : undefined);
     highlight.hidden = tip.hidden = !target;
     panel.hidden = !locked;
     review.hidden = button("copy").hidden = locked;
@@ -144,6 +207,7 @@ export function createView() {
     }
   }
 
+  const editor = styleEditor ? setupEditor(panel, draft, position) : undefined;
   const review = button("review");
   const notes = shadow.getElementById("notes")!;
   const toolbar = setupToolbar(shadow, closeNotes);
@@ -167,6 +231,10 @@ export function createView() {
 
   return {
     host,
+    members,
+    drawSelection,
+    showGroup,
+    editor,
     panel,
     draft,
     display,
@@ -190,6 +258,7 @@ export function createView() {
     list: shadow.getElementById("list")!,
     preview: shadow.querySelector<HTMLTextAreaElement>("#preview")!,
     destroy() {
+      editor?.select();
       toolbar.destroy();
       window.clearTimeout(timer);
       host.remove();

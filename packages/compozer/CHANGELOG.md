@@ -1,5 +1,15 @@
 # @alperreha/compozer
 
+## 0.5.0
+
+- Shift-click individual elements or Shift-drag across an area to leave a shared note.
+  Choose each instance's source independently and copy the group into an AI prompt.
+- Enable the experimental spacing editor with `styleEditor: true`. Preview margin and
+  padding on a single element, then save the approved changes without editing files.
+- Download selected groups and spacing changes as JSON from **Notes**.
+- Resize the feedback panel with its bottom-right handle or the arrow keys. Double-click
+  the handle to restore its default size.
+
 ## 0.4.0
 
 - Move the toolbar with the drag handle or focus the handle and use the arrow keys.
