@@ -451,3 +451,45 @@ test("extend a normal selection behind the panel, preserving the draft and JSON 
     additionalTargets: [{ element: { text: "Via Section" } }],
   });
 });
+
+test("resize the feedback panel from the bottom right without losing draft or selection", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto("http://localhost:5300/");
+  const host = page.locator("rehash-compozer");
+  const panel = host.locator("#panel");
+  const grip = host.getByRole("button", { name: "Resize panel" });
+  const draft = panel.locator("textarea");
+  const bounds = async () => (await panel.boundingBox())!;
+  async function drag(dx: number, dy: number) {
+    const rect = (await grip.boundingBox())!;
+    await page.mouse.move(rect.x + 10, rect.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + 10 + dx, rect.y + 10 + dy, { steps: 6 });
+    await page.mouse.up();
+  }
+  await host.getByText("Inspect", { exact: true }).click();
+  await page.getByRole("heading", { level: 1 }).click();
+  await draft.fill("Keep this draft");
+  const before = await bounds();
+  const height = (await draft.boundingBox())!.height;
+  await drag(80, 64);
+  expect((await bounds()).width).toBeCloseTo(before.width + 80, 0);
+  expect((await bounds()).height).toBeCloseTo(before.height + 64, 0);
+  expect((await draft.boundingBox())!.height).toBeGreaterThan(height);
+  await host.getByRole("tab", { name: "Editor" }).click();
+  await drag(-60, -40);
+  expect((await bounds()).width).toBeCloseTo(before.width + 20, 0);
+  await expect(grip).toBeInViewport();
+  await expect(host.getByRole("button", { name: "Save note" })).toBeInViewport();
+  await host.getByRole("tab", { name: "Feedback" }).click();
+  await expect(draft).toHaveValue("Keep this draft");
+  await page.getByText("Via Section", { exact: true }).click({ modifiers: ["Shift"] });
+  await expect(host.locator("#members > div")).toHaveCount(2);
+  await grip.press("ArrowLeft");
+  expect((await bounds()).width).toBeCloseTo(before.width + 4, 0);
+  await grip.dblclick();
+  expect((await bounds()).width).toBeCloseTo(before.width, 0);
+  await expect(draft).toHaveValue("Keep this draft");
+  await page.setViewportSize({ width: 340, height: 420 });
+  await expect(grip).toBeInViewport();
+});

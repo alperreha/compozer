@@ -1,3 +1,4 @@
+import { setupResize } from "./resize";
 import { setupEditor } from "./editor";
 import { styles } from "./styles";
 import { setupToolbar } from "./toolbar";
@@ -63,22 +64,30 @@ export function createView(styleEditor = false) {
       <small>Review the selected notes before copying them into your chat.</small>
     </section>
     <form id="panel" aria-labelledby="heading" hidden>
-      <div id="heading"></div>
-      <label id="source-picker" hidden>
-        Note source
-        <select id="source" aria-label="Note source"></select>
-      </label>
-      <div id="location"></div>
-      <div id="group" hidden>
-        <small>Shift-click to toggle · Shift-drag to add an area</small>
-        <div id="members"></div>
+      <div id="panel-body">
+        <div id="heading"></div>
+        <label id="source-picker" hidden>
+          Note source
+          <select id="source" aria-label="Note source"></select>
+        </label>
+        <div id="location"></div>
+        <div id="group" hidden>
+          <small>Shift-click to toggle · Shift-drag to add an area</small>
+          <div id="members"></div>
+        </div>
+        <textarea aria-label="Feedback" placeholder="What should change?"></textarea>
       </div>
-      <textarea aria-label="Feedback" placeholder="What should change?"></textarea>
       <div id="actions">
         <button type="button" id="open">Open in editor</button>
         <button type="button" id="cancel">Cancel</button>
         <button type="submit" id="save" class="primary" disabled>Save note</button>
       </div>
+      <button type="button" id="resize-panel" aria-label="Resize panel"
+        title="Drag or use arrow keys to resize. Double-click or press Enter to reset.">
+        <svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 15 15 3M9 15 15 9"/>
+        </svg>
+      </button>
     </form>
     <div id="toast" role="status" hidden></div>`;
   shadow.append(style, container);
@@ -86,6 +95,7 @@ export function createView(styleEditor = false) {
 
   const button = (id: string) => shadow.getElementById(id) as HTMLButtonElement;
   const panel = shadow.querySelector("form")!;
+  setupResize(panel);
   const draft = panel.querySelector("textarea")!;
   const picker = shadow.getElementById("source-picker")!;
   const sourceSelect = panel.querySelector("select")!;
